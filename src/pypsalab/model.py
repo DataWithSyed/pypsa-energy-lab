@@ -34,6 +34,7 @@ class Config:
     co2_price: float = 0.0             # EUR/t added to gas marginal cost
     gas_price: float | None = None     # EUR/MWh_th override (default: technology-data)
     load_scale: float = 1.0
+    offwind_cf_scale: float = 1.0      # multiply the offshore profile (clipped at 1); weather-year level check
     voll: float = VOLL
     name: str = "run"
     extra: dict = field(default_factory=dict)
@@ -65,9 +66,10 @@ def build_network(cfg: Config) -> pypsa.Network:
     n.add("Carrier", "load shedding")
 
     for tech, col in (("onwind", "onwind_cf"), ("offwind", "offwind_cf"), ("solar", "solar_cf")):
+        prof = df[col] if tech != "offwind" or cfg.offwind_cf_scale == 1.0 else (df[col] * cfg.offwind_cf_scale).clip(0, 1)
         n.add(
             "Generator", tech, bus="DE", carrier=tech, p_nom_extendable=True,
-            p_max_pu=df[col], capital_cost=costs.at[tech, "capital_cost"],
+            p_max_pu=prof, capital_cost=costs.at[tech, "capital_cost"],
             marginal_cost=costs.at[tech, "VOM"],
             p_nom_max=(cfg.offwind_max_gw * 1e3 if tech == "offwind" and cfg.offwind_max_gw
                        else float("inf")),
@@ -115,8 +117,8 @@ def build_network(cfg: Config) -> pypsa.Network:
 
 def _battery_constraint(n: pypsa.Network, sns) -> None:
     """Tie discharger power to charger power (same inverter): p_dis = eff * p_chg."""
-    if "battery charger" not in n.links.index:
-        return
+    if "battery charger" not in n.links.index or not n.links.at["battery charger", "p_nom_extendable"]:
+        return  # absent, or capacities fixed (dispatch-only run)
     m = n.model
     p_nom = m["Link-p_nom"]
     eff = n.links.at["battery charger", "efficiency"]

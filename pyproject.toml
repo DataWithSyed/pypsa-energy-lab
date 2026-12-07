@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pypsa-energy-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "PyPSA capacity-expansion lab for the German power system on open data (HiGHS)"
 requires-python = ">=3.10"
 license = {text = "MIT"}

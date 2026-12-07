@@ -49,29 +49,43 @@ Highlights, including surprises (reported as found):
 
 ![dispatch](figures/dispatch.png)
 
+## v0.2.0: does the weather year matter? (details in [docs/WEATHER_YEARS.md](docs/WEATHER_YEARS.md))
+The three headline scenarios re-run for 2015-2019 (full hourly years, load scaled to the 2019 energy, identical absolute CO2 caps),
+plus a design-year regret matrix for the -80% case (a system built for one year, operated in another, shedding allowed at 10,000 EUR/MWh).
+
+![weather-year cost](figures/weather_years_cost.png)
+
+- **Cost spread from weather alone: 5.4% / 8.4% / 7.7%** of the mean (unconstrained / -80% / zero CO2): at -80% from 91.8 EUR/MWh (2018) to 99.8 (2016); 2019 (94.8) is mid-range.
+- **The mix moves more than the cost:** at -80% onshore wind is 14.9-49.4 GW, solar 173.7-208.7 GW, battery 301-416 GWh; the v0.1.0 numbers are one end of that range.
+- **Single-year design is fragile:** the -80% system built for 2017 leaves up to 12.5 TWh (2.5% of load) unserved in 2016; the 2019 build 8.4 TWh. The 2016 build (lowest onshore CF, 0.230) never sheds more than 1.5 TWh elsewhere.
+- **Proxy caveat, tested:** the OPSD offshore profile saturates in 2015-2017; re-levelling it to the 2019 mean raises the -80% cost by 1.3-5.4 EUR/MWh and changes the year ranking, not the ~8% spread.
+
+![regret](figures/weather_years_regret.png)
+
 ## Run it
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 26 tests, about 15 s
+pytest -q                        # 32 tests, about 15 s on a free box (2-3 min when memory is tight)
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
 pypsalab sweep --out results                       # the 16-solve sweep behind the results (~30 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
+python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
 python scripts/fetch_data.py                       # optional: re-download sources and rebuild data/processed, data/costs
 ```
 Python API: `from pypsalab.model import Config, run; from pypsalab.metrics import summarise`.
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  cli.py
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  cli.py
 data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          26 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          32 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -83,12 +97,12 @@ tests/          26 pytest tests
 ## Limitations
 - Single node: no grid, no imports/exports, no neighbours, no transmission costs. Real prices, congestion and cross-border flows are out of scope.
 - Linear program with perfect foresight: no unit commitment, ramping, reserves or forecast errors. Scarcity prices and storage revenues are therefore idealised.
-- One weather year (2019): capacity needs for rare low-wind years are not captured (see roadmap: weather-year comparison).
+- The v0.1.0 headline results use one weather year (2019); v0.2.0 shows the spread over five years (2015-2019), which still does not cover rare 1-in-20 or 1-in-50 years. OPSD profiles are realised generation / capacity (offshore saturates in 2015-2017).
 - Offshore grid-connection costs, land-use limits, heat and transport sectors, and existing assets are not modelled.
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Next features, roughly in order (one per release): weather-year comparison 2015-2019; multi-node DE + neighbours with transfer
+Done: v0.2.0 weather-year comparison. Next features, roughly in order: multi-node DE + neighbours with transfer
 capacities; CO2-price sweep; BESS sizing sensitivity; gas-price and discount-rate sensitivities; sector coupling (heat pumps, EVs);
 demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
