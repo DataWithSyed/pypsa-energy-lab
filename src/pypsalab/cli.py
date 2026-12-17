@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -30,6 +30,26 @@ def _sweep(a) -> None:
     sweep(Path(a.out), step_hours=a.step_hours, year=a.year, threads=a.threads)
 
 
+def _co2_price(a) -> None:
+    from .co2_price import DEFAULT_PRICES, compare_with_caps, plot_price_response, price_sweep
+
+    out = Path(a.out)
+    prices = DEFAULT_PRICES if not a.prices else {a.storage: [float(x) for x in a.prices.split(",")]}
+    df = price_sweep(out, prices=prices, step_hours=a.step_hours, year=a.year, threads=a.threads)
+    caps = out / "sweep.csv"
+    if caps.exists():
+        cap_df = pd.read_csv(caps)
+        compare_with_caps(df, cap_df).to_csv(out / "co2_price_vs_cap.csv", index=False)
+        Path(a.figures).mkdir(parents=True, exist_ok=True)
+        plot_price_response(df, cap_df, Path(a.figures) / "co2_price_response.png")
+    if a.exact:
+        from .co2_price import exact_equivalence
+
+        exact_equivalence(out, pd.read_csv(out / "sweep.csv"),
+                          [("battery", 0.8), ("battery", 0.6), ("battery", 0.4), ("battery_h2", 0.2),
+                           ("battery_h2", 0.1)], step_hours=a.step_hours, year=a.year, threads=a.threads)
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -56,6 +76,17 @@ def main(argv=None) -> None:
     s.add_argument("--step-hours", type=int, default=1)
     s.add_argument("--threads", type=int, default=4)
     s.set_defaults(fn=_sweep)
+    c = sub.add_parser("co2-price", help="CO2 price sweep (EUR/t), compared with the cap sweep's shadow prices (~17 min)")
+    c.add_argument("--out", default="results")
+    c.add_argument("--figures", default="figures")
+    c.add_argument("--year", type=int, default=2019)
+    c.add_argument("--step-hours", type=int, default=1)
+    c.add_argument("--threads", type=int, default=4)
+    c.add_argument("--storage", default="battery", choices=["gas_only", "battery", "battery_h2"])
+    c.add_argument("--prices", default=None, help="comma-separated EUR/t for --storage (default: built-in grid)")
+    c.add_argument("--exact", action="store_true",
+                   help="also re-solve at five cap shadow prices to check price/cap equivalence (5 more solves)")
+    c.set_defaults(fn=_co2_price)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

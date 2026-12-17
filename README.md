@@ -62,15 +62,27 @@ plus a design-year regret matrix for the -80% case (a system built for one year,
 
 ![regret](figures/weather_years_regret.png)
 
+## v0.3.0: CO2 price instead of a CO2 cap (details in [docs/CO2_PRICE.md](docs/CO2_PRICE.md))
+The battery system re-optimised at CO2 prices of 0-500 EUR/t, and battery + H2 at 100-1000 EUR/t (full hourly 2019), with the
+system cost reported without the carbon payment.
+
+![CO2 price response](figures/co2_price_response.png)
+
+- **Emissions fall from 89.8 Mt (0 EUR/t) to 60.2 (100), 44.3 (200), 22.9 (500) and 6.7 Mt (1000 EUR/t, with H2).** Diminishing returns: -33% over the first 100 EUR/t.
+- **Resource cost rises slowly:** 67.8 -> 70.2 -> 75.0 -> 89.1 -> 111.0 EUR/MWh at those prices; the average resource cost per tonne abated is 41 / 78 / 157 EUR/t at 100 / 200 / 500 EUR/t.
+- **H2 is not built up to 500 EUR/t;** it appears only at higher prices (13.6 GW electrolysis at 1000 EUR/t).
+- **Price and cap are equivalent:** re-solved at five cap shadow prices, emissions match the cap runs within 0.03 Mt and cost within 0.01 EUR/MWh.
+
 ## Run it
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 32 tests, about 15 s on a free box (2-3 min when memory is tight)
+pytest -q                        # 34 tests, about 15 s on a free box (2-3 min when memory is tight)
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
 pypsalab sweep --out results                       # the 16-solve sweep behind the results (~30 min)
+pypsalab co2-price --out results --exact           # v0.3.0 CO2 price sweep + equivalence check, resumable (~25 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -80,12 +92,12 @@ Python API: `from pypsalab.model import Config, run; from pypsalab.metrics impor
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  cli.py
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  cli.py
 data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  WEATHER_YEARS.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          32 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          34 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -102,8 +114,8 @@ tests/          32 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison. Next features, roughly in order: multi-node DE + neighbours with transfer
-capacities; CO2-price sweep; BESS sizing sensitivity; gas-price and discount-rate sensitivities; sector coupling (heat pumps, EVs);
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep. Next features, roughly in order: multi-node DE + neighbours with transfer
+capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); BESS sizing sensitivity; gas-price and discount-rate sensitivities; sector coupling (heat pumps, EVs);
 demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
 ## Data and licences

@@ -2,6 +2,18 @@
 
 All notable changes to this project. Dates are real commit dates.
 
+## [0.3.0] - 2026-12-17
+### Added
+- CO2 price sweep (backlog 3): `pypsalab.co2_price` with a checkpointed sequential sweep (battery 0-500 EUR/t, battery + H2 100-1000 EUR/t,
+  full hourly 2019), system cost excluding the carbon payment, comparison with the cap sweep's shadow prices
+  (interpolated and exact re-solves at the shadow price), CLI `pypsalab co2-price [--exact]`, `figures/co2_price_response.png`,
+  `results/co2_price_sweep.csv`, `co2_price_vs_cap.csv`, `co2_price_exact_check.csv`, `docs/CO2_PRICE.md`; 2 new tests (34 in total).
+### Findings
+- Emissions 89.8 / 60.2 / 44.3 / 22.9 Mt at 0 / 100 / 200 / 500 EUR/t and 6.7 Mt at 1000 EUR/t (battery + H2); resource cost
+  67.8 / 70.2 / 75.0 / 89.1 / 111.0 EUR/MWh. H2 is not built up to 500 EUR/t.
+- A price equal to a cap's shadow price reproduces the cap's emissions within 0.03 Mt (five checks); gaps of up to 2.6 Mt in the
+  interpolated comparison are interpolation error on the convex curve.
+
 ## [0.2.0] - 2026-12-07
 ### Added
 - Weather-year comparison: the three headline scenarios (unconstrained, -80% CO2 with battery, zero CO2 with battery + H2) re-run

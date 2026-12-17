@@ -104,3 +104,14 @@ pypsalab sweep --out results         # 16 solves, about 30 min on 4 threads
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py
 ```
+
+## 7. CO2 price sweep (v0.3.0)
+See [CO2_PRICE.md](CO2_PRICE.md). Battery system, full hourly 2019, cost excluding the carbon payment:
+
+| CO2 price [EUR/t] | 0 | 100 | 200 | 500 | 1000 (battery + H2) |
+|---|---|---|---|---|---|
+| CO2 [Mt/a] | 89.83 | 60.19 | 44.31 | 22.89 | 6.68 |
+| System cost excl. CO2 [EUR/MWh] | 67.75 | 70.24 | 75.01 | 89.12 | 111.03 |
+
+At the shadow prices of the cap sweep (47.46, 136.10, 280.83, 571.47, 849.49 EUR/t) the price-driven solutions reproduce the cap
+emissions within 0.03 Mt (`results/co2_price_exact_check.csv`).
