@@ -115,3 +115,15 @@ See [CO2_PRICE.md](CO2_PRICE.md). Battery system, full hourly 2019, cost excludi
 
 At the shadow prices of the cap sweep (47.46, 136.10, 280.83, 571.47, 849.49 EUR/t) the price-driven solutions reproduce the cap
 emissions within 0.03 Mt (`results/co2_price_exact_check.csv`).
+
+## 8. BESS sizing sensitivity (v0.4.0)
+See [BESS_SIZING.md](BESS_SIZING.md). Battery capex -50 %..+50 %, 40 % and 20 % CO2 caps, full hourly 2019.
+
+| | -50 % | ref | +50 % |
+|---|---|---|---|
+| 40 % cap: battery GWh / duration h | 222.6 / 10.4 | 106.5 / 7.5 | 43.8 / 5.7 |
+| 20 % cap: battery GWh / duration h | 577.2 / 14.5 | 310.3 / 9.3 | 198.3 / 8.0 |
+| 40 % cap: system cost EUR/MWh | 75.76 | 78.93 | 80.52 |
+| 20 % cap: system cost EUR/MWh | 86.52 | 94.75 | 99.81 |
+
+Fixed 2 h duration costs +1.35 (40 % cap) and +5.24 EUR/MWh (20 % cap) versus the free optimum; 8-12 h is within 0.21 EUR/MWh at the 20 % cap.

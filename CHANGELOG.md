@@ -2,6 +2,13 @@
 
 All notable changes to this project. Dates are real commit dates.
 
+## [0.4.0] - 2026-12-18
+### Added
+- BESS sizing sensitivity (backlog 4): `pypsalab.bess_sizing` scales the battery's annualised capital cost (energy + inverter) by 0.5-1.5 at the 40 % and 20 % CO2 caps, with power and energy sized separately (optimal duration as outcome); fixed-duration runs at 2/4/6/8/10/12 h; cycles, arbitrage revenue per kW and annualised cost per kW. CLI `pypsalab bess-sizing`, `results/bess_sizing.csv` (22 solves), `figures/bess_sizing_sensitivity.png`, `docs/BESS_SIZING.md`; 2 new tests (36 in total).
+### Findings
+- From -50 % to +50 % capex, battery energy falls 223 -> 44 GWh (40 % cap) and 577 -> 198 GWh (20 % cap); optimal duration 10.4 -> 5.7 h and 14.5 -> 8.0 h; cycles 127 -> 226 and 96 -> 176 per year. System cost -3.17/+1.59 and -8.23/+5.06 EUR/MWh.
+- The duration optimum is flat on the long side (8-12 h within 0.21 EUR/MWh at the 20 % cap) but 2 h costs +1.35 / +5.24 EUR/MWh. Revenue per kW equals annualised cost per kW in every run (free-entry LP).
+
 ## [0.3.0] - 2026-12-17
 ### Added
 - CO2 price sweep (backlog 3): `pypsalab.co2_price` with a checkpointed sequential sweep (battery 0-500 EUR/t, battery + H2 100-1000 EUR/t,

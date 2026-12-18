@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -50,6 +50,15 @@ def _co2_price(a) -> None:
                            ("battery_h2", 0.1)], step_hours=a.step_hours, year=a.year, threads=a.threads)
 
 
+def _bess_sizing(a) -> None:
+    from .bess_sizing import plot_sizing, sizing_sweep
+
+    out = Path(a.out)
+    df = sizing_sweep(out, results_dir=Path(a.results), step_hours=a.step_hours, year=a.year, threads=a.threads)
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_sizing(df, Path(a.figures) / "bess_sizing_sensitivity.png")
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -87,6 +96,14 @@ def main(argv=None) -> None:
     c.add_argument("--exact", action="store_true",
                    help="also re-solve at five cap shadow prices to check price/cap equivalence (5 more solves)")
     c.set_defaults(fn=_co2_price)
+    b = sub.add_parser("bess-sizing", help="BESS sizing sensitivity: battery capex -50..+50 %, optimal duration, fixed durations (~35 min)")
+    b.add_argument("--out", default="results")
+    b.add_argument("--results", default="results", help="folder with the committed sweep.csv (CO2 cap levels)")
+    b.add_argument("--figures", default="figures")
+    b.add_argument("--year", type=int, default=2019)
+    b.add_argument("--step-hours", type=int, default=1)
+    b.add_argument("--threads", type=int, default=4)
+    b.set_defaults(fn=_bess_sizing)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")
