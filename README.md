@@ -62,6 +62,11 @@ plus a design-year regret matrix for the -80% case (a system built for one year,
 
 ![regret](figures/weather_years_regret.png)
 
+## v0.5.0: gas price sensitivity (details in [docs/GAS_PRICE.md](docs/GAS_PRICE.md))
+Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, battery + H2, full hourly 2019. Without a limit, cheap gas (14) builds no wind or solar (180 Mt CO2), while 60 EUR/MWh_th builds 70 GW offshore and 68 GW solar (50 Mt). Under a binding cap the build is identical at every gas price; only the fuel bill moves, so the decarbonisation premium shrinks from 25.8 to 1.4 EUR/MWh (40 % cap) and 57.5 to 20.4 EUR/MWh (10 % cap), and the CO2 shadow price falls 354 -> 121 and 922 -> 690 EUR/t. Paper model; gas prices are scenarios, not a forecast.
+
+![Gas price sensitivity](figures/gas_price_sensitivity.png)
+
 ## v0.4.0: BESS sizing sensitivity (details in [docs/BESS_SIZING.md](docs/BESS_SIZING.md))
 Battery capex from -50 % to +50 % at the 40 % and 20 % CO2 caps, full hourly 2019. From -50 % to +50 % capex the optimal battery energy falls 223 -> 44 GWh (40 % cap) and 577 -> 198 GWh (20 % cap), and the optimal duration falls 10.4 -> 5.7 h and 14.5 -> 8.0 h, while cycles rise (127 -> 226 and 96 -> 176 per year). The duration optimum is flat on the long side (8-12 h within 0.21 EUR/MWh at the 20 % cap), but a fixed 2 h battery costs +1.35 / +5.24 EUR/MWh. Paper model.
 
@@ -82,13 +87,14 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 34 tests, about 15 s on a free box (2-3 min when memory is tight)
+pytest -q                        # 38 tests, about 15 s on a free box (2-3 min when memory is tight)
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
 pypsalab sweep --out results                       # the 16-solve sweep behind the results (~30 min)
 pypsalab co2-price --out results --exact           # v0.3.0 CO2 price sweep + equivalence check, resumable (~25 min)
 pypsalab bess-sizing                               # v0.4.0 BESS sizing sensitivity, resumable (~35 min)
+pypsalab gas-price                                 # v0.5.0 gas price sensitivity, resumable (~50 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -120,8 +126,8 @@ tests/          34 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
-capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); BESS sizing sensitivity; gas-price and discount-rate sensitivities; sector coupling (heat pumps, EVs);
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
+capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); discount-rate sensitivity; sector coupling (heat pumps, EVs);
 demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
 ## Data and licences

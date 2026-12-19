@@ -2,6 +2,13 @@
 
 All notable changes to this project. Dates are real commit dates.
 
+## [0.5.0] - 2026-12-19
+### Added
+- Gas price sensitivity (backlog 5): `pypsalab.gas_price` solves 14/20/28.42/36/48/60 EUR/MWh_th with no CO2 limit and fixed 40 % (35.93 Mt) and 10 % (8.98 Mt) caps, battery + H2; decarbonisation premium, average and marginal abatement cost. CLI `pypsalab gas-price`, `results/gas_price_sweep.csv` (18 solves), `results/gas_price_decarbonisation.csv`, `figures/gas_price_sensitivity.png`, `docs/GAS_PRICE.md`; 2 new tests (38 in total).
+### Findings
+- No limit: 14 -> 60 EUR/MWh_th raises system cost 47.8 -> 89.2 EUR/MWh and cuts CO2 180 -> 50 Mt (wind/solar 0 -> 146 GW).
+- Under binding caps the build is gas-price invariant; the premium falls 25.8 -> 1.4 (40 %) and 57.5 -> 20.4 EUR/MWh (10 %), the shadow price 354 -> 121 and 922 -> 690 EUR/t.
+
 ## [0.4.0] - 2026-12-18
 ### Added
 - BESS sizing sensitivity (backlog 4): `pypsalab.bess_sizing` scales the battery's annualised capital cost (energy + inverter) by 0.5-1.5 at the 40 % and 20 % CO2 caps, with power and energy sized separately (optimal duration as outcome); fixed-duration runs at 2/4/6/8/10/12 h; cycles, arbitrage revenue per kW and annualised cost per kW. CLI `pypsalab bess-sizing`, `results/bess_sizing.csv` (22 solves), `figures/bess_sizing_sensitivity.png`, `docs/BESS_SIZING.md`; 2 new tests (36 in total).

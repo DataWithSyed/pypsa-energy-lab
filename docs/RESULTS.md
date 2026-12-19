@@ -127,3 +127,14 @@ See [BESS_SIZING.md](BESS_SIZING.md). Battery capex -50 %..+50 %, 40 % and 20 % 
 | 20 % cap: system cost EUR/MWh | 86.52 | 94.75 | 99.81 |
 
 Fixed 2 h duration costs +1.35 (40 % cap) and +5.24 EUR/MWh (20 % cap) versus the free optimum; 8-12 h is within 0.21 EUR/MWh at the 20 % cap.
+
+## 9. Gas price sensitivity (v0.5.0)
+See [GAS_PRICE.md](GAS_PRICE.md). Gas 14-60 EUR/MWh_th, battery + H2, full hourly 2019.
+
+| Gas EUR/MWh_th | 14 | 28.42 | 60 |
+|---|---|---|---|
+| No limit: system cost EUR/MWh / CO2 Mt | 47.83 / 180.0 | 67.76 / 89.8 | 89.20 / 50.2 |
+| 40 % cap: premium EUR/MWh / shadow EUR/t | 25.76 / 354 | 11.17 / 281 | 1.42 / 121 |
+| 10 % cap: premium EUR/MWh / shadow EUR/t | 57.46 / 922 | 38.87 / 849 | 20.35 / 690 |
+
+Under binding caps capacities and dispatch are identical at all gas prices; only the fuel bill changes.

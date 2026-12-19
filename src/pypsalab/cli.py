@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -59,6 +59,19 @@ def _bess_sizing(a) -> None:
     plot_sizing(df, Path(a.figures) / "bess_sizing_sensitivity.png")
 
 
+def _gas_price(a) -> None:
+    from .gas_price import decarbonisation_table, gas_sweep, plot_gas
+
+    out = Path(a.out)
+    prices = [float(x) for x in a.prices.split(",")] if a.prices else None
+    df = gas_sweep(out, results_dir=Path(a.results), prices=prices, step_hours=a.step_hours, year=a.year,
+                   threads=a.threads)
+    dec = decarbonisation_table(df)
+    dec.to_csv(out / "gas_price_decarbonisation.csv", index=False)
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_gas(df, dec, Path(a.figures) / "gas_price_sensitivity.png")
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -104,6 +117,15 @@ def main(argv=None) -> None:
     b.add_argument("--step-hours", type=int, default=1)
     b.add_argument("--threads", type=int, default=4)
     b.set_defaults(fn=_bess_sizing)
+    q = sub.add_parser("gas-price", help="gas price sensitivity 14-60 EUR/MWh_th: no limit, 40 % and 10 % CO2 caps (~25 min)")
+    q.add_argument("--out", default="results")
+    q.add_argument("--results", default="results", help="folder with the committed sweep.csv (CO2 cap levels)")
+    q.add_argument("--figures", default="figures")
+    q.add_argument("--year", type=int, default=2019)
+    q.add_argument("--step-hours", type=int, default=1)
+    q.add_argument("--threads", type=int, default=4)
+    q.add_argument("--prices", default=None, help="comma-separated EUR/MWh_th (default: 14,20,28.42,36,48,60)")
+    q.set_defaults(fn=_gas_price)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")
