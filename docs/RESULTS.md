@@ -138,3 +138,9 @@ See [GAS_PRICE.md](GAS_PRICE.md). Gas 14-60 EUR/MWh_th, battery + H2, full hourl
 | 10 % cap: premium EUR/MWh / shadow EUR/t | 57.46 / 922 | 38.87 / 849 | 20.35 / 690 |
 
 Under binding caps capacities and dispatch are identical at all gas prices; only the fuel bill changes.
+
+## 10. Discount-rate (WACC) sensitivity (v0.6.0)
+
+Real rate 3-12 %, full hourly 2019, battery + H2, 15 solves (details in [DISCOUNT_RATE.md](DISCOUNT_RATE.md)). 7 % reproduces v0.1.0/v0.3.0/v0.4.0. No limit: cost 55.90 -> 79.91 EUR/MWh, CO2 64.5 -> 168.2 Mt, wind + solar 108 -> 3.5 GW. Decarbonisation premium 3.29 -> 27.93 EUR/MWh (40 % cap) and 19.97 -> 71.08 EUR/MWh (10 % cap); shadow price 135 -> 492 and 534 -> 1,212 EUR/t. Capped builds change little; the cost of capital mainly reprices them.
+
+![discount rate](../figures/discount_rate_sensitivity.png)

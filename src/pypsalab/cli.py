@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -72,6 +72,21 @@ def _gas_price(a) -> None:
     plot_gas(df, dec, Path(a.figures) / "gas_price_sensitivity.png")
 
 
+def _discount_rate(a) -> None:
+    from .discount_rate import annualised_cost_table, decarbonisation_table, mix_table, plot_wacc, wacc_sweep
+
+    out = Path(a.out)
+    rates = [float(x) for x in a.rates.split(",")] if a.rates else None
+    df = wacc_sweep(out, results_dir=Path(a.results), rates=rates, step_hours=a.step_hours, year=a.year,
+                    threads=a.threads)
+    dec = decarbonisation_table(df)
+    dec.to_csv(out / "discount_rate_decarbonisation.csv", index=False)
+    mix_table(df).to_csv(out / "discount_rate_mix.csv", index=False)
+    annualised_cost_table(rates).to_csv(out / "discount_rate_costs.csv", index=False)
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_wacc(df, dec, Path(a.figures) / "discount_rate_sensitivity.png")
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -126,6 +141,15 @@ def main(argv=None) -> None:
     q.add_argument("--threads", type=int, default=4)
     q.add_argument("--prices", default=None, help="comma-separated EUR/MWh_th (default: 14,20,28.42,36,48,60)")
     q.set_defaults(fn=_gas_price)
+    w = sub.add_parser("discount-rate", help="real discount rate (WACC) 3-12 %: no limit, 40 % and 10 % CO2 caps (~40 min)")
+    w.add_argument("--out", default="results")
+    w.add_argument("--results", default="results", help="folder with the committed sweep.csv (CO2 cap levels)")
+    w.add_argument("--figures", default="figures")
+    w.add_argument("--year", type=int, default=2019)
+    w.add_argument("--step-hours", type=int, default=1)
+    w.add_argument("--threads", type=int, default=4)
+    w.add_argument("--rates", default=None, help="comma-separated fractions (default: 0.03,0.05,0.07,0.10,0.12)")
+    w.set_defaults(fn=_discount_rate)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

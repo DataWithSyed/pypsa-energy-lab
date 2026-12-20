@@ -67,6 +67,9 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
+
+## v0.6.0: discount-rate sensitivity (details in [docs/DISCOUNT_RATE.md](docs/DISCOUNT_RATE.md))
+Real discount rate 3-12 % (7 % = baseline) with no CO2 limit and fixed 40 % and 10 % caps, battery + H2, full hourly 2019. Without a limit, a 12 % rate builds almost no wind or solar (3.5 GW vs 108 GW at 3 %) and CO2 rises from 64.5 to 168.2 Mt. Under a cap the build barely moves, but the decarbonisation premium rises from 3.3 to 27.9 EUR/MWh (40 % cap) and from 20.0 to 71.1 EUR/MWh (10 % cap): cheap capital is worth more for decarbonisation than any fuel-price change in v0.5.0. Paper model; rates are scenarios.
 ## v0.4.0: BESS sizing sensitivity (details in [docs/BESS_SIZING.md](docs/BESS_SIZING.md))
 Battery capex from -50 % to +50 % at the 40 % and 20 % CO2 caps, full hourly 2019. From -50 % to +50 % capex the optimal battery energy falls 223 -> 44 GWh (40 % cap) and 577 -> 198 GWh (20 % cap), and the optimal duration falls 10.4 -> 5.7 h and 14.5 -> 8.0 h, while cycles rise (127 -> 226 and 96 -> 176 per year). The duration optimum is flat on the long side (8-12 h within 0.21 EUR/MWh at the 20 % cap), but a fixed 2 h battery costs +1.35 / +5.24 EUR/MWh. Paper model.
 
@@ -95,6 +98,7 @@ pypsalab sweep --out results                       # the 16-solve sweep behind t
 pypsalab co2-price --out results --exact           # v0.3.0 CO2 price sweep + equivalence check, resumable (~25 min)
 pypsalab bess-sizing                               # v0.4.0 BESS sizing sensitivity, resumable (~35 min)
 pypsalab gas-price                                 # v0.5.0 gas price sensitivity, resumable (~50 min)
+pypsalab discount-rate                             # v0.6.0 discount-rate sensitivity, resumable (~45 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -126,7 +130,7 @@ tests/          34 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
 capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); discount-rate sensitivity; sector coupling (heat pumps, EVs);
 demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 

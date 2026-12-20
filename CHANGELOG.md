@@ -2,6 +2,13 @@
 
 All notable changes to this project. Dates are real commit dates.
 
+## [0.6.0] - 2026-12-20
+### Added
+- Discount-rate (WACC) sensitivity (backlog 6): `pypsalab.discount_rate` solves real rates 3/5/7/10/12 % with no CO2 limit and fixed 40 % (35.93 Mt) and 10 % (8.98 Mt) caps, battery + H2; annualised cost table, mix table, decarbonisation premium, average and marginal abatement cost. CLI `pypsalab discount-rate`, `results/discount_rate_*.csv` (15 solves), `figures/discount_rate_sensitivity.png`, `docs/DISCOUNT_RATE.md`; 4 new tests (42 in total).
+### Findings
+- No limit: 3 -> 12 % raises system cost 55.90 -> 79.91 EUR/MWh; wind + solar 108 -> 3.5 GW; CO2 64.5 -> 168.2 Mt.
+- Capped builds barely move; the premium rises 3.29 -> 27.93 (40 %) and 19.97 -> 71.08 EUR/MWh (10 %), the shadow price 135 -> 492 and 534 -> 1,212 EUR/t. Average abatement cost is not comparable across rates because the unconstrained reference changes.
+
 ## [0.5.0] - 2026-12-19
 ### Added
 - Gas price sensitivity (backlog 5): `pypsalab.gas_price` solves 14/20/28.42/36/48/60 EUR/MWh_th with no CO2 limit and fixed 40 % (35.93 Mt) and 10 % (8.98 Mt) caps, battery + H2; decarbonisation premium, average and marginal abatement cost. CLI `pypsalab gas-price`, `results/gas_price_sweep.csv` (18 solves), `results/gas_price_decarbonisation.csv`, `figures/gas_price_sensitivity.png`, `docs/GAS_PRICE.md`; 2 new tests (38 in total).
