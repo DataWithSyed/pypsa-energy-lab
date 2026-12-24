@@ -144,3 +144,9 @@ Under binding caps capacities and dispatch are identical at all gas prices; only
 Real rate 3-12 %, full hourly 2019, battery + H2, 15 solves (details in [DISCOUNT_RATE.md](DISCOUNT_RATE.md)). 7 % reproduces v0.1.0/v0.3.0/v0.4.0. No limit: cost 55.90 -> 79.91 EUR/MWh, CO2 64.5 -> 168.2 Mt, wind + solar 108 -> 3.5 GW. Decarbonisation premium 3.29 -> 27.93 EUR/MWh (40 % cap) and 19.97 -> 71.08 EUR/MWh (10 % cap); shadow price 135 -> 492 and 534 -> 1,212 EUR/t. Capped builds change little; the cost of capital mainly reprices them.
 
 ![discount rate](../figures/discount_rate_sensitivity.png)
+
+## 11. Hydrogen sensitivity (v0.7.0)
+
+Electrolyser capex (0.5x–1.5x) and LHV efficiency (55–75 %), H2 store type (underground cavern vs steel tank incl. compressor, 187.4 vs 5,507.5 EUR/MWh/a), and industrial H2 demand (0–100 TWh_H2/yr flat load buffered by H2 store), full hourly 2019, 14 solves (details in [HYDROGEN.md](HYDROGEN.md)). At the 10 % CO2 cap, capex moves system cost nearly 3x more than efficiency (102.74 -> 108.86 vs 105.22 -> 107.44 EUR/MWh). Without caverns, power-only H2 drops to 0 GW (+2.15 bn EUR/a at 10 % CO2, +5.81 bn EUR/a at 5 % CO2); with 50 TWh_H2/yr industrial demand, steel tanks raise LCOH from 3.75 to 6.50 EUR/kg (+6.02 bn EUR/a). Adding 20–100 TWh_H2/yr with caverns costs 3.51–3.83 EUR/kg incremental (shadow 3.59–4.41 EUR/kg) and shrinks fuel cells from 8.66 to 0.68 GW_e as flexible electrolysis replaces H2 re-electrification.
+
+![hydrogen sensitivity](../figures/hydrogen_sensitivity.png)

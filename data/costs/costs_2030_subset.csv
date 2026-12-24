@@ -29,6 +29,9 @@ fuel cell,investment,1469.3834,EUR/kW_e,"Danish Energy Agency, inputs/technology
 fuel cell,lifetime,10.0,years,"Danish Energy Agency, inputs/technology_data_for_el_and_dh.xlsx",12 LT-PEMFC CHP:  Technical lifetime,2015.0
 gas,CO2 intensity,0.198,tCO2/MWh_th,Stoichiometric calculation with 50 GJ/t CH4,,
 gas,fuel,28.4158,EUR/MWh_th,"World Bank (2025) Commodity Markets, https://www.worldbank.org/en/research/commodity-markets; and ENTSO-E & ENTSOG TYNDP 2024 Scenarios Inputs Commodity Prices, https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Prices.zip, accessed: 2026-02-03.","average monthly prices, 1 MWh = 3.412142 MMBTU, 0.85 USD/EUR; and average monthly prices, 1 MWh = 3.412142 MMBTU, 0.836 USD/EUR; and Based on IEA 2022 (APS) data, 3.6 GJ/MWh",2025.0
+hydrogen storage tank type 1 including compressor,FOM,1.1133,%/year,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",151a Hydrogen Storage - Tanks:  Fixed O&M,2020.0
+hydrogen storage tank type 1 including compressor,investment,60.0469,EUR/kWh,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",151a Hydrogen Storage - Tanks:  Specific investment,2025.0
+hydrogen storage tank type 1 including compressor,lifetime,30.0,years,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",151a Hydrogen Storage - Tanks:  Technical lifetime,2020.0
 hydrogen storage underground,FOM,0.0,%/year,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",151c Hydrogen Storage - Caverns:  Fixed O&M,2020.0
 hydrogen storage underground,VOM,0.0,EUR/MWh,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",151c Hydrogen Storage - Caverns:  Variable O&M,2025.0
 hydrogen storage underground,investment,2.6741,EUR/kWh,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",151c Hydrogen Storage - Caverns:  Specific investment,2025.0

@@ -1,0 +1,3 @@
+store_type,technology,investment_eur_per_kwh,fom_pct,lifetime_years,capital_cost_eur_per_mwh_yr,ratio_to_cavern
+cavern,hydrogen storage underground,2.6741,0.0,100.0,187.40297262504282,1.0
+tank,hydrogen storage tank type 1 including compressor,60.0469,1.1133,30.0,5507.465850691342,29.388359072140858

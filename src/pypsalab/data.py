@@ -63,6 +63,7 @@ COST_TECHS = [
     "onwind", "offwind", "solar", "OCGT", "CCGT", "gas",
     "battery inverter", "battery storage",
     "electrolysis", "fuel cell", "hydrogen storage underground",
+    "hydrogen storage tank type 1 including compressor",
 ]
 
 

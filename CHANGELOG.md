@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.0] - 2026-12-24
+### Added
+- Hydrogen sensitivity module (`pypsalab.hydrogen`) and CLI subcommand (`pypsalab hydrogen`) covering three studies at full hourly 2019 resolution (14 solves, anchored at the 10 % CO2 cap = 8.98 Mt):
+  - Electrolyser capex (0.5x–1.5x) and LHV efficiency (55–75 %) sensitivity: capex shifts system cost by 6.12 EUR/MWh (102.74–108.86 EUR/MWh, LCOH 2.72–4.14 EUR/kg), nearly 3x the efficiency swing of 2.22 EUR/MWh (105.22–107.44 EUR/MWh).
+  - H2 store type comparison using PyPSA technology-data v0.16.0 DEA entries: underground salt cavern (`hydrogen storage underground`, 2.6741 EUR/kWh, 187.4 EUR/MWh/a) vs steel tank incl. compressor (`hydrogen storage tank type 1 including compressor`, 60.0469 EUR/kWh, 5,507.5 EUR/MWh/a, 29.4x). Steel tanks eliminate power-only H2 completely (+2.15 bn EUR/a at 10 % CO2, +5.81 bn EUR/a at 5 % CO2) and raise industrial H2 LCOH at 50 TWh_H2/yr from 3.75 to 6.50 EUR/kg (+6.02 bn EUR/a).
+  - Industrial H2 demand (0, 20, 50, 100 TWh_H2/yr flat load on H2 bus, flexibly buffered via H2 store): average incremental cost 3.51–3.83 EUR/kg (marginal shadow price 3.59–4.41 EUR/kg), +13.8 to +77.5 GW VRE, and fuel-cell capacity shrinks from 8.66 to 0.68 GW_e as flexible electrolysis replaces re-electrification.
+- Added `hydrogen storage tank type 1 including compressor` to `COST_TECHS` and rebuilt `data/costs/costs_2030_subset.csv`.
+- Results CSVs (`results/hydrogen_sweep.csv`, `results/hydrogen_store_comparison.csv`, `results/hydrogen_industry_demand.csv`, `results/hydrogen_store_costs.csv`), 4-panel figure (`figures/hydrogen_sensitivity.png`), documentation (`docs/HYDROGEN.md`, updated `docs/RESULTS.md` and `README.md`), and 8 unit/integration tests (`tests/test_hydrogen.py`, 50 tests total).
+
 All notable changes to this project. Dates are real commit dates.
 
 ## [0.6.0] - 2026-12-20

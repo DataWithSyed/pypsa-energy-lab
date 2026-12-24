@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -87,6 +87,20 @@ def _discount_rate(a) -> None:
     plot_wacc(df, dec, Path(a.figures) / "discount_rate_sensitivity.png")
 
 
+def _hydrogen(a) -> None:
+    from .hydrogen import (hydrogen_sweep, industry_demand_table, plot_hydrogen,
+                           store_comparison_table, store_cost_table)
+
+    out = Path(a.out)
+    df = hydrogen_sweep(out, results_dir=Path(a.results), step_hours=a.step_hours, year=a.year,
+                        threads=a.threads)
+    store_comparison_table(df).to_csv(out / "hydrogen_store_comparison.csv", index=False)
+    industry_demand_table(df).to_csv(out / "hydrogen_industry_demand.csv", index=False)
+    store_cost_table().to_csv(out / "hydrogen_store_costs.csv", index=False)
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_hydrogen(df, Path(a.figures) / "hydrogen_sensitivity.png")
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -150,6 +164,14 @@ def main(argv=None) -> None:
     w.add_argument("--threads", type=int, default=4)
     w.add_argument("--rates", default=None, help="comma-separated fractions (default: 0.03,0.05,0.07,0.10,0.12)")
     w.set_defaults(fn=_discount_rate)
+    h = sub.add_parser("hydrogen", help="hydrogen sensitivity: electrolyser capex/efficiency, cavern vs tank, industrial H2 demand (~10 min)")
+    h.add_argument("--out", default="results")
+    h.add_argument("--results", default="results", help="folder with the committed sweep.csv (CO2 cap levels)")
+    h.add_argument("--figures", default="figures")
+    h.add_argument("--year", type=int, default=2019)
+    h.add_argument("--step-hours", type=int, default=1)
+    h.add_argument("--threads", type=int, default=4)
+    h.set_defaults(fn=_hydrogen)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

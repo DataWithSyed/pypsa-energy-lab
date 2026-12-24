@@ -68,6 +68,11 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
 
+## v0.7.0: hydrogen sensitivity (details in [docs/HYDROGEN.md](docs/HYDROGEN.md))
+Electrolyser capex (0.5x–1.5x) and LHV efficiency (55–75 %), H2 store type (underground cavern vs steel tank incl. compressor, 29.4x cost ratio from technology-data v0.16.0), and industrial H2 demand (0–100 TWh_H2/yr flat load buffered by the H2 store), full hourly 2019 at the 10 % CO2 cap (and 5 % CO2 cap for store type). Halving electrolyser capex nearly doubles electrolysis (11.5 -> 21.2 GW_e) and saves 3.89 EUR/MWh; capex moves system cost nearly 3x more than efficiency (6.12 vs 2.22 EUR/MWh). Switching from caverns to steel tanks eliminates power-only H2 completely (+2.15 bn EUR/a at 10 % CO2, +5.81 bn EUR/a at 5 % CO2) and raises industrial H2 LCOH at 50 TWh_H2/yr from 3.75 to 6.50 EUR/kg (+6.02 bn EUR/a). Adding 20–100 TWh_H2/yr with caverns costs 3.51–3.83 EUR/kg incremental (shadow 3.59–4.41 EUR/kg) and shrinks fuel cells (8.66 -> 0.68 GW_e) as flexible electrolysis absorbs surplus and ramps down in dark calm periods. Paper model.
+
+![Hydrogen sensitivity](figures/hydrogen_sensitivity.png)
+
 ## v0.6.0: discount-rate sensitivity (details in [docs/DISCOUNT_RATE.md](docs/DISCOUNT_RATE.md))
 Real discount rate 3-12 % (7 % = baseline) with no CO2 limit and fixed 40 % and 10 % caps, battery + H2, full hourly 2019. Without a limit, a 12 % rate builds almost no wind or solar (3.5 GW vs 108 GW at 3 %) and CO2 rises from 64.5 to 168.2 Mt. Under a cap the build barely moves, but the decarbonisation premium rises from 3.3 to 27.9 EUR/MWh (40 % cap) and from 20.0 to 71.1 EUR/MWh (10 % cap); the cost of capital mainly reprices the capped build. Paper model; rates are scenarios.
 ## v0.4.0: BESS sizing sensitivity (details in [docs/BESS_SIZING.md](docs/BESS_SIZING.md))
@@ -90,7 +95,7 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 38 tests, about 15 s on a free box (2-3 min when memory is tight)
+pytest -q                        # 50 tests, about 1 min
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
@@ -99,6 +104,7 @@ pypsalab co2-price --out results --exact           # v0.3.0 CO2 price sweep + eq
 pypsalab bess-sizing                               # v0.4.0 BESS sizing sensitivity, resumable (~35 min)
 pypsalab gas-price                                 # v0.5.0 gas price sensitivity, resumable (~50 min)
 pypsalab discount-rate                             # v0.6.0 discount-rate sensitivity, resumable (~45 min)
+pypsalab hydrogen                                  # v0.7.0 hydrogen sensitivity (capex/eff, cavern vs tank, industry H2, ~35 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -113,7 +119,7 @@ data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_20
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
 docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          34 pytest tests
+tests/          50 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -130,7 +136,7 @@ tests/          34 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
 capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); discount-rate sensitivity; sector coupling (heat pumps, EVs);
 demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
