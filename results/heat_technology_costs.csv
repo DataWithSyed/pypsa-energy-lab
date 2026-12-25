@@ -1,0 +1,6 @@
+technology,investment_eur_per_kw_or_kwh,fom_pct,lifetime_years,capital_cost_eur_per_mw_yr
+decentral air-sourced heat pump,1135.4326,3.0014,18.0,146955.18283011822
+decentral gas boiler,396.4958,6.6924,20.0,63961.48352611275
+decentral resistive heater,133.5803,2.0,20.0,15280.641338661815
+decentral water tank storage,527.9073,1.0,30.0,47821.223694261214
+central water tank storage,3.8174,1.0,40.0,324.51388673612

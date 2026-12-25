@@ -64,6 +64,8 @@ COST_TECHS = [
     "battery inverter", "battery storage",
     "electrolysis", "fuel cell", "hydrogen storage underground",
     "hydrogen storage tank type 1 including compressor",
+    "decentral air-sourced heat pump", "decentral gas boiler", "decentral resistive heater",
+    "decentral water tank storage", "central water tank storage",
 ]
 
 

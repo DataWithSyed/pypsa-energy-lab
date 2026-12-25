@@ -48,3 +48,32 @@ solar,FOM,1.9495,%/year,Calculated. See 'further description'.,Mixed investment 
 solar,VOM,0.0134,EUR/MWhel,RES costs made up to fix curtailment order, from old pypsa cost assumptions,2025.0
 solar,investment,683.1462,EUR/kW_e,Calculated. See 'further description'.,Mixed investment costs based on average of 50% 'solar-rooftop' and 50% 'solar-utility',2025.0
 solar,lifetime,40.0,years,Calculated. See 'further description'.,Mixed investment costs based on average of 50% 'solar-rooftop' and 50% 'solar-utility',2020.0
+decentral air-sourced heat pump,FOM,3.0014,%/year,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx",207.3 Air to water existing:  Fixed O&M,2015.0
+decentral air-sourced heat pump,discount rate,0.04,per unit,Palzer thesis, from old pypsa cost assumptions,2015.0
+decentral air-sourced heat pump,efficiency,3.6,per unit,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx","207.3 Air to water existing:  Heat efficiency, annual average, net, radiators, existing one family house",2015.0
+decentral air-sourced heat pump,investment,1135.4326,EUR/kW_th,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx",207.3 Air to water existing:  Specific investment,2025.0
+decentral air-sourced heat pump,lifetime,18.0,years,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx",207.3 Air to water existing:  Technical lifetime,2015.0
+decentral gas boiler,FOM,6.6924,%/year,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx",202 Natural gas boiler:  Fixed O&M,2015.0
+decentral gas boiler,discount rate,0.04,per unit,Palzer thesis, from old pypsa cost assumptions,2015.0
+decentral gas boiler,efficiency,0.98,per unit,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx","202 Natural gas boiler:  Total efficiency, annual average, net",2015.0
+decentral gas boiler,investment,396.4958,EUR/kW_th,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx",202 Natural gas boiler:  Specific investment,2025.0
+decentral gas boiler,lifetime,20.0,years,"Danish Energy Agency, inputs/technologydatafor_heating_installations_marts_2018.xlsx",202 Natural gas boiler:  Technical lifetime,2015.0
+decentral resistive heater,FOM,2.0,%/year,Schaber thesis, from old pypsa cost assumptions,2015.0
+decentral resistive heater,discount rate,0.04,per unit,Palzer thesis, from old pypsa cost assumptions,2015.0
+decentral resistive heater,efficiency,0.9,per unit,Schaber thesis, from old pypsa cost assumptions,2015.0
+decentral resistive heater,investment,133.5803,EUR/kWhth,Schaber thesis, from old pypsa cost assumptions,2025.0
+decentral resistive heater,lifetime,20.0,years,Schaber thesis, from old pypsa cost assumptions,2015.0
+decentral water tank storage,FOM,1.0,%/year,HP, from old pypsa cost assumptions,2015.0
+decentral water tank storage,VOM,1.2876,EUR/MWh,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",142 Small scale hot water tank:  Variable O&M,2025.0
+decentral water tank storage,discount rate,0.04,per unit,Palzer thesis, from old pypsa cost assumptions,2015.0
+decentral water tank storage,energy to power ratio,0.15,h,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",142 Small scale hot water tank:  Ratio between energy storage and input capacity,2020.0
+decentral water tank storage,investment,527.9073,EUR/kWh,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",142 Small scale hot water tank:  Specific investment,2025.0
+decentral water tank storage,lifetime,30.0,years,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",142 Small scale hot water tank:  Technical lifetime,2020.0
+decentral water tank storage,standing losses,2.1,%/hour,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",142 Small scale hot water tank:  Energy losses during storage,2020.0
+decentral water tank storage,temperature difference,30.0,"hot/cold, K","Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",142 Small scale hot water tank:  Typical temperature difference,2020.0
+central water tank storage,FOM,1.0,%/year,HP, from old pypsa cost assumptions,2015.0
+central water tank storage,energy to power ratio,60.3448,h,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",141 Large hot water tank:  Ratio between energy storage and input capacity,2020.0
+central water tank storage,investment,3.8174,EUR/kWhCapacity,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",141 Large hot water tank:  Specific investment,2025.0
+central water tank storage,lifetime,40.0,years,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",141 Large hot water tank:  Technical lifetime,2020.0
+central water tank storage,standing losses,0.0077,%/hour,"Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",141 Large hot water tank:  Energy losses during storage,2020.0
+central water tank storage,temperature difference,55.0,"hot/cold, K","Danish Energy Agency, inputs/technology_data_catalogue_for_energy_storage.xlsx",141 Large hot water tank:  Typical temperature difference,2020.0

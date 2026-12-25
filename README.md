@@ -68,6 +68,11 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
 
+## v0.8.0: sector coupling, heat pumps and hot-water tanks (details in [docs/HEAT.md](docs/HEAT.md))
+Building heat (572.87 TWh_th/yr: space heating and hot water, When2Heat 2019 profiles scaled to the 2015 demand level, a proxy) is coupled to the power model through air-source heat pumps with a temperature-dependent COP, gas boilers, resistive heaters and hot-water tanks. 14 cases, 3-hourly 2019, with a joint CO2 cap on power-sector gas and gas boilers. Without a CO2 limit no heat pumps are built. With variable COP, heat pumps supply 59.9 % of heat at the 50 % joint cap and 82.3 % at the 20 % cap, and cut the cost of meeting the cap by 4.63 bn EUR/a (75.25 -> 70.63) and 18.99 bn EUR/a (107.11 -> 88.12). Small decentral tanks are never built. Large central tanks at the 20 % cap (14.26 TWh, no siting or network cost) cut cost further to 74.11 bn EUR/a. A constant COP makes heat pumps look cheaper than they are (-0.56 / -1.98 bn EUR/a). A check against hourly solves for 5 cases puts the 3-hourly system cost within 0.81 %. Paper model.
+
+![Sector coupling](figures/heat_sector_coupling.png)
+
 ## v0.7.0: hydrogen sensitivity (details in [docs/HYDROGEN.md](docs/HYDROGEN.md))
 Electrolyser capex (0.5x–1.5x) and LHV efficiency (55–75 %), H2 store type (underground cavern vs steel tank incl. compressor, 29.4x cost ratio from technology-data v0.16.0), and industrial H2 demand (0–100 TWh_H2/yr flat load buffered by the H2 store), full hourly 2019 at the 10 % CO2 cap (and 5 % CO2 cap for store type). Halving electrolyser capex nearly doubles electrolysis (11.5 -> 21.2 GW_e) and saves 3.89 EUR/MWh; capex moves system cost nearly 3x more than efficiency (6.12 vs 2.22 EUR/MWh). Switching from caverns to steel tanks eliminates power-only H2 completely (+2.15 bn EUR/a at 10 % CO2, +5.81 bn EUR/a at 5 % CO2) and raises industrial H2 LCOH at 50 TWh_H2/yr from 3.75 to 6.50 EUR/kg (+6.02 bn EUR/a). Adding 20–100 TWh_H2/yr with caverns costs 3.51–3.83 EUR/kg incremental (shadow 3.59–4.41 EUR/kg) and shrinks fuel cells (8.66 -> 0.68 GW_e) as flexible electrolysis absorbs surplus and ramps down in dark calm periods. Paper model.
 
@@ -95,7 +100,7 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 50 tests, about 1 min
+pytest -q                        # 56 tests, about 1-2 min
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
@@ -105,6 +110,7 @@ pypsalab bess-sizing                               # v0.4.0 BESS sizing sensitiv
 pypsalab gas-price                                 # v0.5.0 gas price sensitivity, resumable (~50 min)
 pypsalab discount-rate                             # v0.6.0 discount-rate sensitivity, resumable (~45 min)
 pypsalab hydrogen                                  # v0.7.0 hydrogen sensitivity (capex/eff, cavern vs tank, industry H2, ~35 min)
+pypsalab heat                                      # v0.8.0 sector coupling: heat pumps + hot-water tanks, 14 solves, 3-hourly (~15 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -114,12 +120,12 @@ Python API: `from pypsalab.model import Config, run; from pypsalab.metrics impor
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  cli.py
-data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  cli.py
+data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          50 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          56 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -132,11 +138,11 @@ tests/          50 pytest tests
 - Single node: no grid, no imports/exports, no neighbours, no transmission costs. Real prices, congestion and cross-border flows are out of scope.
 - Linear program with perfect foresight: no unit commitment, ramping, reserves or forecast errors. Scarcity prices and storage revenues are therefore idealised.
 - The v0.1.0 headline results use one weather year (2019); v0.2.0 shows the spread over five years (2015-2019), which still does not cover rare 1-in-20 or 1-in-50 years. OPSD profiles are realised generation / capacity (offshore saturates in 2015-2017).
-- Offshore grid-connection costs, land-use limits, heat and transport sectors, and existing assets are not modelled.
+- Offshore grid-connection costs, land-use limits, the transport sector, and existing assets are not modelled. Building heat is included from v0.8.0 (docs/HEAT.md).
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity. Next features, roughly in order: multi-node DE + neighbours with transfer
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks). Next features, roughly in order: multi-node DE + neighbours with transfer
 capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); discount-rate sensitivity; sector coupling (heat pumps, EVs);
 demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
@@ -144,3 +150,5 @@ demand response; modelling to generate alternatives; rolling-horizon dispatch; r
 Code: MIT (see `LICENSE`). Data extracts: Open Power System Data time series (CC BY 4.0, https://data.open-power-system-data.org/time_series/,
 version 2020-10-06; load from the ENTSO-E Transparency Platform); PyPSA technology-data v0.16.0
 (https://github.com/PyPSA/technology-data, DOI 10.5281/zenodo.3994163; the table carries per-row sources, other licences may apply to the underlying inputs).
+Heat demand and heat-pump COP (v0.8.0): Open Power System Data, When2Heat, version 2023-07-27 (CC BY 4.0,
+https://data.open-power-system-data.org/when2heat/2023-07-27, DOI 10.25832/when2heat/2023-07-27).

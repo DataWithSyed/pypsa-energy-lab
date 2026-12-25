@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -101,6 +101,17 @@ def _hydrogen(a) -> None:
     plot_hydrogen(df, Path(a.figures) / "hydrogen_sensitivity.png")
 
 
+def _heat(a) -> None:
+    from .heat import comparison_table, heat_cost_table, heat_sweep, plot_heat
+
+    out = Path(a.out)
+    df = heat_sweep(out, step_hours=a.step_hours, year=a.year, threads=a.threads)
+    comparison_table(df).to_csv(out / "heat_comparison.csv", index=False)
+    heat_cost_table().to_csv(out / "heat_technology_costs.csv")
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_heat(df, Path(a.figures) / "heat_sector_coupling.png")
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -172,6 +183,14 @@ def main(argv=None) -> None:
     h.add_argument("--step-hours", type=int, default=1)
     h.add_argument("--threads", type=int, default=4)
     h.set_defaults(fn=_hydrogen)
+    hp = sub.add_parser("heat", help="sector coupling: heat pumps + hot-water tanks with temperature-dependent COP")
+    hp.add_argument("--out", default="results")
+    hp.add_argument("--figures", default="figures")
+    hp.add_argument("--year", type=int, default=2019)
+    hp.add_argument("--step-hours", type=int, default=3,
+                    help="snapshot length in hours (default 3 = 2,920 snapshots; hourly solves take ~5-20 min each)")
+    hp.add_argument("--threads", type=int, default=4)
+    hp.set_defaults(fn=_heat)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

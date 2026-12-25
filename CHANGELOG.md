@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.0] - 2026-12-25
+### Added
+- Sector coupling (backlog 8): building heat with air-source heat pumps and hot-water tanks, module `pypsalab.heat` and CLI subcommand `pypsalab heat` (default 3-hourly).
+  - Heat demand and temperature-dependent COP from Open Power System Data When2Heat v2023-07-27 (CC BY 4.0). The 2019 profiles are scaled with the 2015 annual demand by building type (proxy): 482.95 TWh space + 89.92 TWh water. One missing hour at the DST switch is interpolated. Extract in `data/heat/de_heat_2019.csv`.
+  - Space and water heat buses with decentral gas boilers, resistive heaters, air-source heat pumps (radiator COP for space, water COP for water; thermal-output rating) and optional hot-water tanks. Heat-pump and tank costs from technology-data v0.16.0. Power-sector gas and gas boilers share one joint CO2 cap (50 % and 20 % of the unconstrained boiler-only joint emissions, 191.20 Mt).
+  - 14 cases at 3-hourly resolution (2,920 snapshots): without a CO2 limit no heat pumps are built (63.31 bn EUR/a, 191.20 Mt). With variable COP, heat pumps supply 59.9 % of heat at the 50 % cap and 82.3 % at the 20 % cap, and lower system cost by 4.63 bn EUR/a (75.25 -> 70.63) and 18.99 bn EUR/a (107.11 -> 88.12). Small decentral tanks (527.91 EUR/kWh, 2.1 %/h standing loss) are never built. Large central tanks at the 20 % cap build 14.26 TWh and cut cost to 74.11 bn EUR/a (-14.01 bn vs small tanks). A constant demand-weighted COP overstates heat pumps: cost is lower by 0.56 bn EUR/a (50 % cap) and 1.98 bn EUR/a (20 % cap).
+  - Resolution check against hourly solves for 5 cases (`results/heat_resolution_check.csv`): 3-hourly system cost is 0.26-0.81 % lower, and the 20 % cap saving is 18.90 bn EUR/a hourly vs 18.99 bn EUR/a 3-hourly.
+- Results CSVs (`results/heat_sweep.csv`, `results/heat_comparison.csv`, `results/heat_technology_costs.csv`, `results/heat_resolution_check.csv`), figure `figures/heat_sector_coupling.png`, docs `docs/HEAT.md` and `data/heat/README.md`, updated `README.md` and `docs/RESULTS.md`, and 6 tests (`tests/test_heat.py`, 56 tests total).
+
 ## [0.7.0] - 2026-12-24
 ### Added
 - Hydrogen sensitivity module (`pypsalab.hydrogen`) and CLI subcommand (`pypsalab hydrogen`) covering three studies at full hourly 2019 resolution (14 solves, anchored at the 10 % CO2 cap = 8.98 Mt):
