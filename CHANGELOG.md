@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0] - 2026-12-26
+### Added
+- Electric vehicles (backlog 9): unmanaged charging, smart charging and V2G, module `pypsalab.ev` and CLI subcommand `pypsalab ev` (default 3-hourly).
+  - Mobility profiles from BASt passenger-car counts, *Week-Hourly vehicle activity profiles for Germany based on BASt measurements*, Zenodo 16964996, version 2025-08-13 (CC BY 4.0), in `data/mobility/`. Driving profile, plug-in availability and a 07:00 minimum state of charge follow the PyPSA-Eur transport method.
+  - Scenario fleet of 15 million BEVs (one case with 30 million): 36.73 TWh/yr driving consumption. Vehicle, charger and degradation costs excluded.
+  - 16 cases at 3-hourly resolution. Unmanaged charging adds 3.14 / 4.52 / 5.37 bn EUR/a (no CO2 limit / 50 % cap / 20 % cap). Smart charging saves 1.51 / 2.93 / 3.75 bn EUR/a and V2G 2.27 / 4.31 / 5.43 bn EUR/a versus unmanaged. At the 20 % cap V2G is 0.057 bn EUR/a below the no-EV system (3-hourly only). With half the cars on V2G and half unmanaged, the 20 % cap cost is slightly above smart charging alone.
+  - Hourly spot check for 2 cases (`results/ev_resolution_check.csv`): 3-hourly system cost within 0.21 %; V2G energy and stationary battery capacity differ by 5.3 % and 11.8 % in `v2g_cap020`.
+- Results `results/ev_sweep.csv`, `results/ev_comparison.csv`, figure `figures/ev_flexibility.png`, docs `docs/EV.md`.
+- 8 tests (`tests/test_ev.py`).
+
+### Fixed
+- The CO2 cap is now applied to the no-EV reference cases as well (an early return skipped it in the draft; caught before release).
+
 ## [0.8.0] - 2026-12-25
 ### Added
 - Sector coupling (backlog 8): building heat with air-source heat pumps and hot-water tanks, module `pypsalab.heat` and CLI subcommand `pypsalab heat` (default 3-hourly).

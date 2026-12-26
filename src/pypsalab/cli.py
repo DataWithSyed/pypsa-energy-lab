@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -112,6 +112,16 @@ def _heat(a) -> None:
     plot_heat(df, Path(a.figures) / "heat_sector_coupling.png")
 
 
+def _ev(a) -> None:
+    from .ev import comparison_table, ev_sweep, plot_ev
+
+    out = Path(a.out)
+    df = ev_sweep(out, step_hours=a.step_hours, year=a.year, threads=a.threads)
+    comparison_table(df).to_csv(out / "ev_comparison.csv", index=False)
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_ev(df, Path(a.figures) / "ev_flexibility.png")
+
+
 def _plots(a) -> None:
     from .plots import make_all
 
@@ -191,6 +201,13 @@ def main(argv=None) -> None:
                     help="snapshot length in hours (default 3 = 2,920 snapshots; hourly solves take ~5-20 min each)")
     hp.add_argument("--threads", type=int, default=4)
     hp.set_defaults(fn=_heat)
+    ev = sub.add_parser("ev", help="electric vehicles: unmanaged, smart charging and V2G with BASt mobility profiles")
+    ev.add_argument("--out", default="results")
+    ev.add_argument("--figures", default="figures")
+    ev.add_argument("--year", type=int, default=2019)
+    ev.add_argument("--step-hours", type=int, default=3, help="snapshot length in hours (default 3)")
+    ev.add_argument("--threads", type=int, default=4)
+    ev.set_defaults(fn=_ev)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

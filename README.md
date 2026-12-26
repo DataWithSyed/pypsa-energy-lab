@@ -68,6 +68,11 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
 
+## v0.9.0: electric vehicles, smart charging and V2G (details in [docs/EV.md](docs/EV.md))
+A scenario fleet of 15 million battery-electric cars (36.73 TWh/yr driving consumption) is added to the power model, with mobility profiles from BASt traffic counts (Zenodo 16964996, CC BY 4.0). 16 cases, 3-hourly 2019. Unmanaged charging adds 3.14 / 4.52 / 5.37 bn EUR/a (no CO2 limit / 50 % cap / 20 % cap). Smart charging saves 1.51 / 2.93 / 3.75 bn EUR/a versus unmanaged, and V2G saves 2.27 / 4.31 / 5.43 bn EUR/a. At the 20 % cap, V2G costs 0.057 bn EUR/a less than the system without EVs (3-hourly result) and cuts stationary batteries from 263.6 to 90.9 GWh. If only half the cars use V2G and the rest charge unmanaged, the 20 % cap result (48.46 bn EUR/a) is slightly worse than smart charging alone (47.86). Vehicle and charger costs are excluded, and smart charging raises the peak EV grid draw to 46-67 GW (19.4 GW unmanaged). Two hourly spot checks put the 3-hourly system cost within 0.21 %. Paper model.
+
+![Electric vehicles](figures/ev_flexibility.png)
+
 ## v0.8.0: sector coupling, heat pumps and hot-water tanks (details in [docs/HEAT.md](docs/HEAT.md))
 Building heat (572.87 TWh_th/yr: space heating and hot water, When2Heat 2019 profiles scaled to the 2015 demand level, a proxy) is coupled to the power model through air-source heat pumps with a temperature-dependent COP, gas boilers, resistive heaters and hot-water tanks. 14 cases, 3-hourly 2019, with a joint CO2 cap on power-sector gas and gas boilers. Without a CO2 limit no heat pumps are built. With variable COP, heat pumps supply 59.9 % of heat at the 50 % joint cap and 82.3 % at the 20 % cap, and cut the cost of meeting the cap by 4.63 bn EUR/a (75.25 -> 70.63) and 18.99 bn EUR/a (107.11 -> 88.12). Small decentral tanks are never built. Large central tanks at the 20 % cap (14.26 TWh, no siting or network cost) cut cost further to 74.11 bn EUR/a. A constant COP makes heat pumps look cheaper than they are (-0.56 / -1.98 bn EUR/a). A check against hourly solves for 5 cases puts the 3-hourly system cost within 0.81 %. Paper model.
 
@@ -100,7 +105,7 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 56 tests, about 1-2 min
+pytest -q                        # 64 tests, about 1-2 min
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
@@ -111,6 +116,7 @@ pypsalab gas-price                                 # v0.5.0 gas price sensitivit
 pypsalab discount-rate                             # v0.6.0 discount-rate sensitivity, resumable (~45 min)
 pypsalab hydrogen                                  # v0.7.0 hydrogen sensitivity (capex/eff, cavern vs tank, industry H2, ~35 min)
 pypsalab heat                                      # v0.8.0 sector coupling: heat pumps + hot-water tanks, 14 solves, 3-hourly (~15 min)
+pypsalab ev                                        # v0.9.0 electric vehicles: unmanaged, smart charging and V2G, 16 solves, 3-hourly (~7 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -120,12 +126,12 @@ Python API: `from pypsalab.model import Config, run; from pypsalab.metrics impor
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  cli.py
-data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  cli.py
+data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)  mobility/bast_pkw_week_hourly.csv (BASt passenger-car profile)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          56 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          64 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -142,9 +148,9 @@ tests/          56 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks). Next features, roughly in order: multi-node DE + neighbours with transfer
-capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); discount-rate sensitivity; sector coupling (heat pumps, EVs);
-demand response; modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G). Next features, roughly in order: multi-node DE + neighbours with transfer
+capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); demand response;
+modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
 ## Data and licences
 Code: MIT (see `LICENSE`). Data extracts: Open Power System Data time series (CC BY 4.0, https://data.open-power-system-data.org/time_series/,
@@ -152,3 +158,5 @@ version 2020-10-06; load from the ENTSO-E Transparency Platform); PyPSA technolo
 (https://github.com/PyPSA/technology-data, DOI 10.5281/zenodo.3994163; the table carries per-row sources, other licences may apply to the underlying inputs).
 Heat demand and heat-pump COP (v0.8.0): Open Power System Data, When2Heat, version 2023-07-27 (CC BY 4.0,
 https://data.open-power-system-data.org/when2heat/2023-07-27, DOI 10.25832/when2heat/2023-07-27).
+EV mobility profile (v0.9.0): Week-Hourly vehicle activity profiles for Germany based on BASt measurements, Zenodo record 16964996,
+version 2025-08-13 (CC BY 4.0, https://zenodo.org/records/16964996).
