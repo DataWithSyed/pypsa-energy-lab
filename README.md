@@ -68,6 +68,11 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
 
+## v0.10.0: demand response, a shiftable share of load versus battery (details in [docs/DEMAND_RESPONSE.md](docs/DEMAND_RESPONSE.md))
+A share of the German load can be moved in time within a shifting window (lossless, energy balanced per window). Scenario assumptions: shiftable shares of 5 %, 10 % and 20 %, a daily window (one weekly case) and zero cost of enabling DR, so the DR savings are an upper bound. 15 cases, 3-hourly 2019. Free daily DR lowers system cost by 0.36 / 0.68 / 0.99 bn EUR/a without a CO2 limit, 0.60 / 1.12 / 1.75 at the 50 % cap and 0.76 / 1.40 / 2.38 at the 20 % cap (5 / 10 / 20 % shiftable). The stationary battery falls from 52.1 to 0 GWh at the 50 % cap and from 263.6 to 162.2 GWh at the 20 % cap. At the 20 % cap, 10 % shiftable within a week saves 3.86 bn EUR/a, more than 20 % within a day, and without a battery 10 % daily DR saves 2.74 bn EUR/a but does not fully replace the battery (+0.74 bn EUR/a versus battery without DR). Peak net load rises with DR (75.9 GW to 90-91 GW at 20 %), and curtailment rises at the 20 % cap. Two hourly spot checks put the 3-hourly system cost within 0.21 %. Paper model.
+
+![Demand response](figures/demand_response.png)
+
 ## v0.9.0: electric vehicles, smart charging and V2G (details in [docs/EV.md](docs/EV.md))
 A scenario fleet of 15 million battery-electric cars (36.73 TWh/yr driving consumption) is added to the power model, with mobility profiles from BASt traffic counts (Zenodo 16964996, CC BY 4.0). 16 cases, 3-hourly 2019. Unmanaged charging adds 3.14 / 4.52 / 5.37 bn EUR/a (no CO2 limit / 50 % cap / 20 % cap). Smart charging saves 1.51 / 2.93 / 3.75 bn EUR/a versus unmanaged, and V2G saves 2.27 / 4.31 / 5.43 bn EUR/a. At the 20 % cap, V2G costs 0.057 bn EUR/a less than the system without EVs (3-hourly result) and cuts stationary batteries from 263.6 to 90.9 GWh. If only half the cars use V2G and the rest charge unmanaged, the 20 % cap result (48.46 bn EUR/a) is slightly worse than smart charging alone (47.86). Vehicle and charger costs are excluded, and smart charging raises the peak EV grid draw to 46-67 GW (19.4 GW unmanaged). Two hourly spot checks put the 3-hourly system cost within 0.21 %. Paper model.
 
@@ -105,7 +110,7 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 64 tests, about 1-2 min
+pytest -q                        # 70 tests, about 1-2 min
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
@@ -117,6 +122,7 @@ pypsalab discount-rate                             # v0.6.0 discount-rate sensit
 pypsalab hydrogen                                  # v0.7.0 hydrogen sensitivity (capex/eff, cavern vs tank, industry H2, ~35 min)
 pypsalab heat                                      # v0.8.0 sector coupling: heat pumps + hot-water tanks, 14 solves, 3-hourly (~15 min)
 pypsalab ev                                        # v0.9.0 electric vehicles: unmanaged, smart charging and V2G, 16 solves, 3-hourly (~7 min)
+pypsalab dr                                        # v0.10.0 demand response: shiftable load share vs battery, 15 solves, 3-hourly (~6 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -126,12 +132,12 @@ Python API: `from pypsalab.model import Config, run; from pypsalab.metrics impor
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  cli.py
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  dr.py  cli.py
 data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)  mobility/bast_pkw_week_hourly.csv (BASt passenger-car profile)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          64 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  DEMAND_RESPONSE.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          70 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -148,8 +154,8 @@ tests/          64 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G). Next features, roughly in order: multi-node DE + neighbours with transfer
-capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles); demand response;
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G); v0.10.0 demand response (shiftable load share vs battery). Next features, roughly in order: multi-node DE + neighbours with transfer
+capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles);
 modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
 ## Data and licences

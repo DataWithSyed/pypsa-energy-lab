@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | dr | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -112,6 +112,16 @@ def _heat(a) -> None:
     plot_heat(df, Path(a.figures) / "heat_sector_coupling.png")
 
 
+def _dr(a) -> None:
+    from .dr import comparison_table, dr_sweep, plot_dr
+
+    out = Path(a.out)
+    df = dr_sweep(out, step_hours=a.step_hours, year=a.year, threads=a.threads)
+    comparison_table(df).to_csv(out / "dr_comparison.csv", index=False)
+    Path(a.figures).mkdir(parents=True, exist_ok=True)
+    plot_dr(df, Path(a.figures) / "demand_response.png")
+
+
 def _ev(a) -> None:
     from .ev import comparison_table, ev_sweep, plot_ev
 
@@ -208,6 +218,13 @@ def main(argv=None) -> None:
     ev.add_argument("--step-hours", type=int, default=3, help="snapshot length in hours (default 3)")
     ev.add_argument("--threads", type=int, default=4)
     ev.set_defaults(fn=_ev)
+    dr = sub.add_parser("dr", help="demand response: shiftable share of load as a flexibility option vs battery")
+    dr.add_argument("--out", default="results")
+    dr.add_argument("--figures", default="figures")
+    dr.add_argument("--year", type=int, default=2019)
+    dr.add_argument("--step-hours", type=int, default=3, help="snapshot length in hours (default 3)")
+    dr.add_argument("--threads", type=int, default=4)
+    dr.set_defaults(fn=_dr)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

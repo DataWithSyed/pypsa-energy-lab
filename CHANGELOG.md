@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0] - 2026-12-27
+### Added
+- Demand response (backlog 10): a shiftable share of load as a flexibility option versus battery, module `pypsalab.dr` and CLI subcommand `pypsalab dr` (default 3-hourly).
+  - DR is a generator bounded by +/- share x load, with an energy balance per shifting window (local calendar day, or ISO week). Lossless, no shedding.
+  - Scenario assumptions: shiftable shares 5 / 10 / 20 %, daily window (one weekly case), zero enabling cost. Free DR is an upper bound on its value.
+  - 15 cases at 3-hourly resolution. Savings versus no DR: 0.36 / 0.68 / 0.99 bn EUR/a (no CO2 limit), 0.60 / 1.12 / 1.75 (50 % cap), 0.76 / 1.40 / 2.38 (20 % cap). Battery 52.1 -> 0 GWh at the 50 % cap (20 % share) and 263.6 -> 162.2 GWh at the 20 % cap. Weekly window, 10 % share, 20 % cap: -3.86 bn EUR/a. No battery, 10 % daily DR, 20 % cap: -2.74 bn EUR/a versus no battery and no DR, still +0.74 bn EUR/a versus battery without DR.
+  - Peak net load rises with DR (75.9 to 90-91 GW at 20 %); VRE curtailment rises at the 20 % cap (106.7 -> 114.2 TWh).
+  - Hourly spot check for 2 cases (`results/dr_resolution_check.csv`): 3-hourly system cost within 0.21 %.
+- Results `results/dr_sweep.csv`, `results/dr_comparison.csv`, figure `figures/demand_response.png`, docs `docs/DEMAND_RESPONSE.md`.
+- 6 tests (`tests/test_dr.py`).
+
+### Fixed
+- In `dr_comparison.csv`, the no-battery cases are compared with the no-battery, no-DR case instead of the case with a battery.
+
 ## [0.9.0] - 2026-12-26
 ### Added
 - Electric vehicles (backlog 9): unmanaged charging, smart charging and V2G, module `pypsalab.ev` and CLI subcommand `pypsalab ev` (default 3-hourly).
