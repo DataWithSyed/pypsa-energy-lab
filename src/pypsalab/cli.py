@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | dr | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | dr | clusters | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -122,6 +122,20 @@ def _dr(a) -> None:
     plot_dr(df, Path(a.figures) / "demand_response.png")
 
 
+def _clusters(a) -> None:
+    from .cluster_plots import plot_clusters
+    from .clusters import cluster_sweep, core_cases, default_cases
+
+    out = Path(a.out)
+    cases = default_cases() if a.all else core_cases()
+    if a.cap and not a.all:
+        cases = core_cases(capped=True)
+    df = cluster_sweep(out, step_hours=a.step_hours, year=a.year, threads=a.threads, cases=cases,
+                       weeks=a.weeks, time_limit=a.time_limit)
+    shown = df[df.name.isin([c.name for c in cases])]
+    plot_clusters(shown.reset_index(drop=True), out, Path(a.figures) / "network_clusters.png")
+
+
 def _ev(a) -> None:
     from .ev import comparison_table, ev_sweep, plot_ev
 
@@ -225,6 +239,21 @@ def main(argv=None) -> None:
     dr.add_argument("--step-hours", type=int, default=3, help="snapshot length in hours (default 3)")
     dr.add_argument("--threads", type=int, default=4)
     dr.set_defaults(fn=_dr)
+    cl = sub.add_parser("clusters", help="network clustering: German transmission grid with 1, 5 and 10 nodes (2019)")
+    cl.add_argument("--out", default="results/clusters_6h")
+    cl.add_argument("--figures", default="figures")
+    cl.add_argument("--year", type=int, default=2019, choices=[2019])
+    cl.add_argument("--step-hours", type=int, default=6,
+                    help="snapshot length in hours (default 6; the 10-node grid LP did not finish in an hour at 3)")
+    cl.add_argument("--threads", type=int, default=4)
+    cl.add_argument("--time-limit", type=float, default=1200.0,
+                    help="solver time limit per case in seconds (default 1200); non-optimal results are not saved")
+    cl.add_argument("--weeks", type=int, default=None,
+                    help="use this many evenly spaced representative weeks for all cases (separate --out required)")
+    cl.add_argument("--cap", action="store_true", help="also run the five cases at a 20 %% CO2 cap")
+    cl.add_argument("--all", action="store_true",
+                    help="also run CO2-cap cases and extra cases (double grid, transport model, expansion, city load)")
+    cl.set_defaults(fn=_clusters)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

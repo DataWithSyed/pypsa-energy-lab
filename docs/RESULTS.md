@@ -168,3 +168,24 @@ Scenario fleet of 15 million BEVs (36.73 TWh/yr driving consumption at the batte
 A share of load can be shifted losslessly within a window (daily by default). Scenario assumptions: 5 / 10 / 20 % shiftable, daily window (one weekly case) and zero enabling cost, so DR savings are an upper bound. **3-hourly** 2019, 15 solves; CO2 caps are 50 % and 20 % of the no-DR unconstrained emissions, 88.96 Mt (details in [DEMAND_RESPONSE.md](DEMAND_RESPONSE.md)). System cost, bn EUR/a (no DR / 5 % / 10 % / 20 %): no CO2 limit 33.160 / 32.796 / 32.484 / 32.170; 50 % cap 36.629 / 36.027 / 35.512 / 34.881; 20 % cap 46.242 / 45.482 / 44.844 / 43.860. Stationary battery: 1.8 -> 0 GWh, 52.1 -> 0 GWh and 263.6 -> 162.2 GWh. At the 20 % cap, 10 % shiftable within a week costs 42.383 (-3.858 vs no DR); without a stationary battery, no DR costs 49.719 and 10 % daily DR 46.977 (-2.742), still 0.736 above battery without DR. Peak net load rises with DR (75.91 GW to 90.04-91.09 GW at 20 %). Hourly spot checks: dr00_unc 33.230 vs 33.160, dr10_cap020 44.912 vs 44.844 bn EUR/a (within 0.21 %).
 
 ![demand response](../figures/demand_response.png)
+
+## 15. Network clustering: 1, 5 and 10 nodes (v0.11.0)
+
+German transmission grid (PyPSA-Eur OpenStreetMap network v0.1, ODbL), with regional renewable and demand **proxies**.
+Full-year 2019, **6-hourly**, 5 solves, no CO2 limit or CO2 price, all optimal (details in [CLUSTERS.md](CLUSTERS.md)).
+
+| case | cost bn EUR/a | vs 1 node | EUR/MWh of load | CO2 Mt/a | CO2 vs 1 node | unserved GWh | solve time s |
+|---|---|---|---|---|---|---|---|
+| 1 node | 33.051 | +0.00 % | 67.39 | 87.53 | +0.0 % | 11.01 | 5.6 |
+| 5 nodes, grid | 33.314 | +0.80 % | 67.92 | 94.03 | +7.4 % | 0.00 | 98.6 |
+| 5 nodes, copper plate | 33.003 | -0.14 % | 67.29 | 86.70 | -1.0 % | 0.00 | 109.6 |
+| 10 nodes, grid | 33.448 | +1.20 % | 68.19 | 96.84 | +10.6 % | 3.44 | 549.4 |
+| 10 nodes, copper plate | 32.918 | -0.40 % | 67.11 | 86.65 | -1.0 % | 0.00 | 466.7 |
+
+Offshore wind falls from 57.3 GW (1 node) to 42.7 and 33.1 GW
+(5 and 10 nodes with the grid), while onshore wind rises from 0 to 17.5 and 25.9 GW.
+The copper-plate cases become cheaper with more nodes because generation can be placed at better sites.
+VRE curtailment in the grid cases falls from 4.55 to 3.24 TWh between 1 and 10 nodes, as more gas is used.
+No battery or hydrogen storage is built. The 6-hourly costs are 0.33-0.47 % below the saved 3-hourly results for the three cases available at both resolutions.
+
+![network clustering](../figures/network_clusters.png)

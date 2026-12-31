@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0] - 2026-12-31
+### Added
+- Network clustering (backlog 11): German transmission grid from the PyPSA-Eur OpenStreetMap network (ODbL), module `pypsalab.clusters` and CLI subcommand `pypsalab clusters`.
+  - 1, 5 and 10 nodes with linearised power flow, plus copper-plate cases for 5 and 10 nodes; full-year 2019 at 6-hourly resolution, no CO2 limit.
+  - Regional wind and solar are calibrated proxies from ERA5; demand is distributed by transmission-bus count as a proxy.
+  - System cost with the grid: 33.051 / 33.314 / 33.448 bn EUR/a; CO2 87.53 / 94.03 / 96.84 Mt/a (1 / 5 / 10 nodes).
+  - Time-limited, resumable sequential solves; only optimal solutions are saved. Optional representative weeks.
+- Results `results/clusters_6h/`, 3-hourly check `results/clusters_sweep.csv`, figure `figures/network_clusters.png`, docs `docs/CLUSTERS.md`.
+- 28 tests (`tests/test_clusters.py`). CO2-cap results are deferred.
+
+
 ## [0.10.0] - 2026-12-27
 ### Added
 - Demand response (backlog 10): a shiftable share of load as a flexibility option versus battery, module `pypsalab.dr` and CLI subcommand `pypsalab dr` (default 3-hourly).

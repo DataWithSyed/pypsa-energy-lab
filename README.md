@@ -68,6 +68,17 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
 
+## v0.11.0: network clustering, 1 vs 5 vs 10 nodes (details in [docs/CLUSTERS.md](docs/CLUSTERS.md))
+The German transmission grid from the open PyPSA-Eur OpenStreetMap network is clustered into 1, 5 and 10 nodes, with
+regional wind and solar **proxy** profiles from ERA5 and demand distributed in proportion to transmission buses (**proxy**).
+Five cases, full-year 2019 at 6-hourly resolution, no CO2 limit, all solved to optimality. With the grid, annual system cost is
+33.051 / 33.314 / 33.448 bn EUR/a
+and CO2 is 87.53 / 94.03 / 96.84 Mt/a (1 / 5 / 10 nodes).
+With unlimited transmission, the 5- and 10-node systems are cheaper than the single node (33.003 and
+32.918 bn EUR/a) because generation can move to better sites. Germany is modelled without cross-border trade. Paper model.
+
+![Network clustering](figures/network_clusters.png)
+
 ## v0.10.0: demand response, a shiftable share of load versus battery (details in [docs/DEMAND_RESPONSE.md](docs/DEMAND_RESPONSE.md))
 A share of the German load can be moved in time within a shifting window (lossless, energy balanced per window). Scenario assumptions: shiftable shares of 5 %, 10 % and 20 %, a daily window (one weekly case) and zero cost of enabling DR, so the DR savings are an upper bound. 15 cases, 3-hourly 2019. Free daily DR lowers system cost by 0.36 / 0.68 / 0.99 bn EUR/a without a CO2 limit, 0.60 / 1.12 / 1.75 at the 50 % cap and 0.76 / 1.40 / 2.38 at the 20 % cap (5 / 10 / 20 % shiftable). The stationary battery falls from 52.1 to 0 GWh at the 50 % cap and from 263.6 to 162.2 GWh at the 20 % cap. At the 20 % cap, 10 % shiftable within a week saves 3.86 bn EUR/a, more than 20 % within a day, and without a battery 10 % daily DR saves 2.74 bn EUR/a but does not fully replace the battery (+0.74 bn EUR/a versus battery without DR). Peak net load rises with DR (75.9 GW to 90-91 GW at 20 %), and curtailment rises at the 20 % cap. Two hourly spot checks put the 3-hourly system cost within 0.21 %. Paper model.
 
@@ -110,7 +121,7 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 70 tests, about 1-2 min
+pytest -q                        # 98 tests, about 1-2 min
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
@@ -123,6 +134,7 @@ pypsalab hydrogen                                  # v0.7.0 hydrogen sensitivity
 pypsalab heat                                      # v0.8.0 sector coupling: heat pumps + hot-water tanks, 14 solves, 3-hourly (~15 min)
 pypsalab ev                                        # v0.9.0 electric vehicles: unmanaged, smart charging and V2G, 16 solves, 3-hourly (~7 min)
 pypsalab dr                                        # v0.10.0 demand response: shiftable load share vs battery, 15 solves, 3-hourly (~6 min)
+pypsalab clusters                                  # v0.11.0 network clustering: 1, 5 and 10 nodes, 5 solves, 6-hourly (~21 min)
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -132,12 +144,12 @@ Python API: `from pypsalab.model import Config, run; from pypsalab.metrics impor
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  dr.py  cli.py
-data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)  mobility/bast_pkw_week_hourly.csv (BASt passenger-car profile)
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  dr.py  clusters.py  cluster_plots.py  cli.py
+data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)  mobility/bast_pkw_week_hourly.csv (BASt passenger-car profile)  grid/ (PyPSA-Eur grid, ERA5 proxies, Natural Earth cities)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  DEMAND_RESPONSE.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          70 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  DEMAND_RESPONSE.md  CLUSTERS.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          98 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -147,14 +159,14 @@ tests/          70 pytest tests
 - Offshore wind limited to 70 GW (policy target, not a physical potential); onshore wind, solar and the H2 store are not limited.
 
 ## Limitations
-- Single node: no grid, no imports/exports, no neighbours, no transmission costs. Real prices, congestion and cross-border flows are out of scope.
+- Most features use a single node; v0.11.0 adds a clustered German grid. No imports/exports, no neighbours, no transmission costs. Real prices, congestion and cross-border flows are out of scope.
 - Linear program with perfect foresight: no unit commitment, ramping, reserves or forecast errors. Scarcity prices and storage revenues are therefore idealised.
 - The v0.1.0 headline results use one weather year (2019); v0.2.0 shows the spread over five years (2015-2019), which still does not cover rare 1-in-20 or 1-in-50 years. OPSD profiles are realised generation / capacity (offshore saturates in 2015-2017).
 - Offshore grid-connection costs, land-use limits, the transport sector, and existing assets are not modelled. Building heat is included from v0.8.0 (docs/HEAT.md).
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G); v0.10.0 demand response (shiftable load share vs battery). Next features, roughly in order: multi-node DE + neighbours with transfer
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G); v0.10.0 demand response (shiftable load share vs battery); v0.11.0 network clustering (1, 5 and 10 nodes). Next features, roughly in order: multi-node DE + neighbours with transfer
 capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles);
 modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
@@ -166,3 +178,7 @@ Heat demand and heat-pump COP (v0.8.0): Open Power System Data, When2Heat, versi
 https://data.open-power-system-data.org/when2heat/2023-07-27, DOI 10.25832/when2heat/2023-07-27).
 EV mobility profile (v0.9.0): Week-Hourly vehicle activity profiles for Germany based on BASt measurements, Zenodo record 16964996,
 version 2025-08-13 (CC BY 4.0, https://zenodo.org/records/16964996).
+German transmission grid (v0.11.0): Prebuilt Electricity Network for PyPSA-Eur based on OpenStreetMap Data, v0.1,
+Zenodo [10.5281/zenodo.12799202](https://doi.org/10.5281/zenodo.12799202), ODbL 1.0, © OpenStreetMap contributors;
+that licence also covers the derived clustering maps and corridor results. Regional weather (v0.11.0): ERA5 via Open-Meteo
+(CC BY 4.0). City population proxy: Natural Earth (public domain). See [data/grid/README.md](data/grid/README.md).
