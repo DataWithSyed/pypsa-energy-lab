@@ -189,3 +189,42 @@ VRE curtailment in the grid cases falls from 4.55 to 3.24 TWh between 1 and 10 n
 No battery or hydrogen storage is built. The 6-hourly costs are 0.33-0.47 % below the saved 3-hourly results for the three cases available at both resolutions.
 
 ![network clustering](../figures/network_clusters.png)
+
+## 16. Renewable market value and cannibalisation (v0.12.0)
+
+Full-year **hourly** 2019, 36 scenario cases: solar, onshore wind and a 50/50 energy mix (assumptions),
+available renewable energy 0-100 % of demand, with and without batteries, no CO2 price.
+Details and all results: [MARKET_VALUE.md](MARKET_VALUE.md); data: `results/market_value/market_value.csv`.
+
+Without storage, the solar available-profile value factor falls from 1.046 at zero renewable capacity to 0.098 when available solar energy equals annual demand. Over the same range, the onshore-wind factor falls from 1.053 to 0.440. At 100 %, allowing batteries reduces solar curtailment only from 58.2 % to 52.7 % and raises the solar profile factor to 0.123. No battery is built in the onshore-wind cases. Solar does not recover its costs at any positive level in this zero-CO2-price sweep; among all cases, only the two onshore-wind cases at 20 % fully recover renewable costs.
+
+### No storage
+
+| portfolio | available energy / demand | mean price EUR/MWh | profile value factor | delivered value factor | capture price EUR/MWh | curtailment % | cost recovery % | avoided cost EUR/MWh available | system cost bn EUR/a | CO2 Mt/a | battery GWh |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Solar | 0 % | 69.70 | 1.046 | – | – | – | – | – | 36.146 | 170.57 | 0.00 |
+| Solar | 20 % | 68.62 | 0.740 | 0.750 | 51.49 | 1.4 | 66.4 | 59.38 | 37.819 | 138.78 | 0.00 |
+| Solar | 40 % | 61.10 | 0.339 | 0.435 | 26.57 | 22.0 | 27.1 | 32.58 | 42.120 | 119.78 | 0.00 |
+| Solar | 60 % | 57.00 | 0.194 | 0.318 | 18.12 | 39.1 | 14.4 | 15.14 | 48.132 | 110.90 | 0.00 |
+| Solar | 80 % | 54.76 | 0.134 | 0.269 | 14.75 | 50.4 | 9.6 | 8.86 | 54.760 | 105.77 | 0.00 |
+| Solar | 100 % | 53.16 | 0.098 | 0.235 | 12.50 | 58.2 | 6.8 | 6.14 | 61.654 | 102.17 | 0.00 |
+| Onshore wind | 0 % | 69.70 | 1.053 | – | – | – | – | – | 36.146 | 170.57 | 0.00 |
+| Onshore wind | 20 % | 69.70 | 0.866 | 0.866 | 60.39 | 0.0 | 103.0 | 62.91 | 35.724 | 138.21 | 0.00 |
+| Onshore wind | 40 % | 66.07 | 0.743 | 0.764 | 50.46 | 2.8 | 83.8 | 56.61 | 35.910 | 107.62 | 0.00 |
+| Onshore wind | 60 % | 59.76 | 0.601 | 0.681 | 40.72 | 12.4 | 61.1 | 41.56 | 37.526 | 85.66 | 0.00 |
+| Onshore wind | 80 % | 53.87 | 0.509 | 0.643 | 34.63 | 22.0 | 46.4 | 30.68 | 40.175 | 70.27 | 0.00 |
+| Onshore wind | 100 % | 48.50 | 0.440 | 0.616 | 29.90 | 30.5 | 35.8 | 22.99 | 43.555 | 59.68 | 0.00 |
+| Mixed | 0 % | 69.70 | 1.050 | – | – | – | – | – | 36.146 | 170.57 | 0.00 |
+| Mixed | 20 % | 69.70 | 0.874 | 0.874 | 60.95 | 0.0 | 90.3 | 64.84 | 36.409 | 137.85 | 0.00 |
+| Mixed | 40 % | 67.33 | 0.776 | 0.790 | 53.21 | 1.8 | 77.4 | 57.86 | 37.352 | 106.11 | 0.00 |
+| Mixed | 60 % | 60.46 | 0.606 | 0.675 | 40.81 | 10.3 | 54.3 | 43.75 | 39.661 | 82.43 | 0.00 |
+| Mixed | 80 % | 53.63 | 0.484 | 0.606 | 32.49 | 20.3 | 38.4 | 30.52 | 43.250 | 66.91 | 0.00 |
+| Mixed | 100 % | 48.65 | 0.411 | 0.578 | 28.10 | 29.3 | 29.5 | 22.32 | 47.629 | 56.38 | 0.00 |
+
+![market value](../figures/market_value.png)
+
+The same 36 cases were solved at 3-hourly resolution (results/market_value_3h/). Compared with hourly results,
+3-hourly system costs differ by at most 0.99 %. The maximum absolute differences are 0.039 for the profile value factor,
+0.032 for the delivered value factor and 1.87 percentage points for curtailment. These differences are small for total
+cost but more noticeable for low market values: solar at 100 % without storage has a profile factor of 0.098 hourly
+and 0.114 at 3-hourly resolution.

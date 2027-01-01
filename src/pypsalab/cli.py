@@ -1,4 +1,4 @@
-"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | dr | clusters | plots`."""
+"""Command line: `pypsalab run | sweep | co2-price | bess-sizing | gas-price | discount-rate | hydrogen | heat | ev | dr | clusters | market-value | plots`."""
 from __future__ import annotations
 
 import argparse
@@ -120,6 +120,18 @@ def _dr(a) -> None:
     comparison_table(df).to_csv(out / "dr_comparison.csv", index=False)
     Path(a.figures).mkdir(parents=True, exist_ok=True)
     plot_dr(df, Path(a.figures) / "demand_response.png")
+
+
+def _market_value(a) -> None:
+    from .market_value import LEVELS, default_cases, market_sweep, plot_market
+    from .model import Config
+
+    levels = LEVELS if a.levels is None else tuple(float(x) for x in a.levels.split(","))
+    portfolios = tuple(dict.fromkeys(a.portfolios.split(",")))
+    cases = default_cases(levels=tuple(dict.fromkeys(levels)), portfolios=portfolios)
+    cfg = Config(year=a.year, step_hours=a.step_hours, co2_price=a.co2_price)
+    df = market_sweep(Path(a.out), cfg=cfg, cases=cases, threads=a.threads, overwrite=a.overwrite)
+    plot_market(df, Path(a.figures) / "market_value.png")
 
 
 def _clusters(a) -> None:
@@ -254,6 +266,17 @@ def main(argv=None) -> None:
     cl.add_argument("--all", action="store_true",
                     help="also run CO2-cap cases and extra cases (double grid, transport model, expansion, city load)")
     cl.set_defaults(fn=_clusters)
+    mv = sub.add_parser("market-value", help="renewable market value versus prescribed wind and solar penetration")
+    mv.add_argument("--out", default="results/market_value")
+    mv.add_argument("--figures", default="figures")
+    mv.add_argument("--year", type=int, default=2019, choices=[2015, 2016, 2017, 2018, 2019])
+    mv.add_argument("--step-hours", type=int, default=1, choices=[1, 2, 3, 4, 6, 8, 12, 24])
+    mv.add_argument("--levels", default=None, help="comma-separated available energy / demand (default 0,0.2,0.4,0.6,0.8,1)")
+    mv.add_argument("--portfolios", default="solar,onwind,mixed", help="comma-separated: solar, onwind, mixed")
+    mv.add_argument("--co2-price", type=float, default=0.0, help="EUR per tonne CO2 (default 0)")
+    mv.add_argument("--threads", type=int, default=4)
+    mv.add_argument("--overwrite", action="store_true", help="recompute results in this output directory")
+    mv.set_defaults(fn=_market_value)
     g = sub.add_parser("plots", help="redraw figures from results/sweep.csv")
     g.add_argument("--results", default="results")
     g.add_argument("--out", default="figures")

@@ -1,0 +1,17 @@
+{
+  "year": 2019,
+  "step_hours": 3,
+  "max_hours": null,
+  "discount_rate": 0.07,
+  "battery": true,
+  "hydrogen": false,
+  "gas": true,
+  "offwind_max_gw": 70.0,
+  "co2_cap_mt": null,
+  "co2_price": 0.0,
+  "gas_price": null,
+  "load_scale": 1.0,
+  "offwind_cf_scale": 1.0,
+  "voll": 10000.0,
+  "name": "run"
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0] - 2027-01-01
+### Added
+- Renewable market value and cannibalisation (backlog 12): pypsalab.market_value and pypsalab market-value.
+  Prescribed solar, onshore-wind and mixed portfolios with and without batteries; profile and delivered value factors,
+  curtailment, cost recovery and finite-difference avoided costs.
+- 36 full-year hourly 2019 cases and a matching 3-hourly check; docs/MARKET_VALUE.md, figures/market_value.png.
+
 ## [0.11.0] - 2026-12-31
 ### Added
 - Network clustering (backlog 11): German transmission grid from the PyPSA-Eur OpenStreetMap network (ODbL), module `pypsalab.clusters` and CLI subcommand `pypsalab clusters`.

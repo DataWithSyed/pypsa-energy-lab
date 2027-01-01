@@ -68,6 +68,11 @@ Gas at 14-60 EUR/MWh_th with no CO2 limit and with fixed 40 % and 10 % caps, bat
 ![Gas price sensitivity](figures/gas_price_sensitivity.png)
 
 
+## v0.12.0: renewable market value and cannibalisation (details in [docs/MARKET_VALUE.md](docs/MARKET_VALUE.md))
+Solar, onshore wind and an equal-energy mix (scenario assumptions) are fixed at available energy of 0-100 % of annual German demand, with and without batteries. Full hourly 2019, 36 cases, no CO2 price. Without storage, the solar available-profile value factor falls from 1.046 at zero renewable capacity to 0.098 when available solar energy equals annual demand. Over the same range, the onshore-wind factor falls from 1.053 to 0.440. At 100 %, allowing batteries reduces solar curtailment only from 58.2 % to 52.7 % and raises the solar profile factor to 0.123. No battery is built in the onshore-wind cases. Solar does not recover its costs at any positive level in this zero-CO2-price sweep; among all cases, only the two onshore-wind cases at 20 % fully recover renewable costs. Paper model.
+
+![Renewable market value](figures/market_value.png)
+
 ## v0.11.0: network clustering, 1 vs 5 vs 10 nodes (details in [docs/CLUSTERS.md](docs/CLUSTERS.md))
 The German transmission grid from the open PyPSA-Eur OpenStreetMap network is clustered into 1, 5 and 10 nodes, with
 regional wind and solar **proxy** profiles from ERA5 and demand distributed in proportion to transmission buses (**proxy**).
@@ -121,7 +126,7 @@ system cost reported without the carbon payment.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e . pytest          # PyPSA, HiGHS (highspy), pandas, matplotlib
-pytest -q                        # 98 tests, about 1-2 min
+pytest -q                        # 115 tests, about 1-2 min
 
 pypsalab run --co2-cap-mt 18 --hydrogen            # one full hourly-year solve (1-3 min), prints a JSON summary
 pypsalab run --step-hours 3 --co2-cap-mt 18        # 3-hour blocks, about 15 s (system cost within 0.5% of the hourly result at -80%: 94.3 vs 94.8 EUR/MWh)
@@ -135,6 +140,7 @@ pypsalab heat                                      # v0.8.0 sector coupling: hea
 pypsalab ev                                        # v0.9.0 electric vehicles: unmanaged, smart charging and V2G, 16 solves, 3-hourly (~7 min)
 pypsalab dr                                        # v0.10.0 demand response: shiftable load share vs battery, 15 solves, 3-hourly (~6 min)
 pypsalab clusters                                  # v0.11.0 network clustering: 1, 5 and 10 nodes, 5 solves, 6-hourly (~21 min)
+pypsalab market-value                              # v0.12.0 renewable market value vs penetration, 36 cases, hourly
 pypsalab plots --results results --out figures
 python scripts/make_results_md.py                  # regenerate docs/RESULTS.md from results/sweep.csv
 python scripts/run_weather_years.py                # v0.2.0 weather-year study, resumable (~40 min); then scripts/weather_years_report.py
@@ -144,12 +150,12 @@ Python API: `from pypsalab.model import Config, run; from pypsalab.metrics impor
 
 ## Repository layout
 ```
-src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  dr.py  clusters.py  cluster_plots.py  cli.py
+src/pypsalab/   data.py  costs.py  model.py  metrics.py  scenarios.py  plots.py  weather_years.py  co2_price.py  hydrogen.py  heat.py  ev.py  dr.py  clusters.py  cluster_plots.py  market_value.py  cli.py
 data/           processed/de_hourly_2015_2019.csv (OPSD extract)  costs/costs_2030_subset.csv (technology-data extract)  heat/de_heat_2019.csv (When2Heat extract)  mobility/bast_pkw_week_hourly.csv (BASt passenger-car profile)  grid/ (PyPSA-Eur grid, ERA5 proxies, Natural Earth cities)
 results/        sweep.csv and featured dispatch files
 figures/        PNGs used in this README and docs/RESULTS.md
-docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  DEMAND_RESPONSE.md  CLUSTERS.md  ASSUMPTIONS.md  CI_EXAMPLE.md
-tests/          98 pytest tests
+docs/           RESULTS.md  WEATHER_YEARS.md  CO2_PRICE.md  HYDROGEN.md  HEAT.md  EV.md  DEMAND_RESPONSE.md  CLUSTERS.md  MARKET_VALUE.md  ASSUMPTIONS.md  CI_EXAMPLE.md
+tests/          115 pytest tests
 ```
 
 ## Assumptions (full list in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md))
@@ -166,7 +172,7 @@ tests/          98 pytest tests
 - Not financial or policy advice; the numbers describe this stylised model, not the actual German system.
 
 ## Roadmap
-Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G); v0.10.0 demand response (shiftable load share vs battery); v0.11.0 network clustering (1, 5 and 10 nodes). Next features, roughly in order: multi-node DE + neighbours with transfer
+Done: v0.2.0 weather-year comparison; v0.3.0 CO2 price sweep; v0.4.0 BESS sizing sensitivity; v0.5.0 gas price sensitivity; v0.6.0 discount-rate sensitivity; v0.7.0 hydrogen sensitivity; v0.8.0 sector coupling (heat pumps + hot-water tanks); v0.9.0 electric vehicles (smart charging, V2G); v0.10.0 demand response (shiftable load share vs battery); v0.11.0 network clustering (1, 5 and 10 nodes); v0.12.0 renewable market value and cannibalisation. Next features, roughly in order: multi-node DE + neighbours with transfer
 capacities (deferred: OPSD lacks licence-clean neighbour capacities/profiles);
 modelling to generate alternatives; rolling-horizon dispatch; reserves co-optimisation; scenario dashboard.
 
